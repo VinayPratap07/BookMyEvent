@@ -62,3 +62,14 @@ export const getLayout = async (screenId: string) => {
 
   return res.data;
 };
+
+//Shows API
+export const uploadShow = async (data: {
+  eventId: string;
+  screenId: string;
+  startTime: string;
+  showDate: string;
+}) => {
+  const res = await api.post("/show", data, { withCredentials: true });
+  return res.data;
+};

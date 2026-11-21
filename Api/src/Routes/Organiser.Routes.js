@@ -27,7 +27,7 @@ routes.post("/events", addEvent);
 routes.get("/events", getEvents);
 
 //Shows API
-routes.post("/addShow", createShow);
+routes.post("/show", createShow);
 routes.post("/addShowSeats", setSeatPricingForShow);
 
 module.exports = routes;
