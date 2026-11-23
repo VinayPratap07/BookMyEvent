@@ -54,6 +54,7 @@ function EventFormModal({
         event_image: editingEvent.event_image,
         event_duration: formatDuration(editingEvent.event_duration),
         released_at: formatDate(editingEvent.released_at),
+        shows: [],
         min_age: editingEvent.min_age,
         genere: editingEvent.genere,
         language: editingEvent.language,
