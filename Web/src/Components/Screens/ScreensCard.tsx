@@ -2,7 +2,6 @@ import {
   FiEdit2,
   FiTrash2,
   FiTv,
-  FiSpeaker,
   FiUsers,
   FiColumns,
   FiAlignJustify,
@@ -54,14 +53,6 @@ function ScreensCard({ screen, onEdit, onDelete }: ScreensCardProps) {
               {screen.screen_type}
             </span>
           </div>
-
-          {/* <div className="flex items-center justify-between text-gray-300">
-            <span className="flex items-center gap-2 text-gray-400 font-medium">
-              <FiSpeaker className="w-4 h-4 text-purple-400" />
-              Acoustics
-            </span>
-            <span className="font-semibold text-white">{screen.type}</span>
-          </div> */}
 
           <div className="flex items-center justify-between text-gray-300">
             <span className="flex items-center gap-2 text-gray-400 font-medium">
