@@ -40,7 +40,7 @@ const MOCK_SCREENS: Screen[] = [
 ];
 
 interface ShowFormModalProps {
-  isOpen: () => void;
+  isOpen: boolean;
   onClose: () => void;
   onSubmit: (payload: ShowFormPayload) => void;
   screens?: Screen[];

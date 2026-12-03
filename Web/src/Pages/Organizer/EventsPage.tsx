@@ -13,10 +13,10 @@ function EventsPage() {
   //Event states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
   //Show states
   const [isShowModalOpen, setIsShowModalOpen] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
   const { isLoading, error, data, addEvent, isAdding } = useEvents();
 
@@ -105,14 +105,14 @@ function EventsPage() {
 
       {isShowModalOpen && (
         <ShowFormModal
-          isOpen={() => setIsShowModalOpen(true)}
+          isOpen={isShowModalOpen}
           onClose={() => setIsShowModalOpen(false)}
           onSubmit={(payload) => {
             if (!selectedEventId) {
               return;
             }
             addShow(payload, selectedEventId);
-            closeModal();
+            setIsShowModalOpen(false);
           }}
         />
       )}
