@@ -231,17 +231,18 @@ GROUP BY e.event_id;
 }
 
 async function createShow(req, res) {
-  const { event_id, screen_id, start_time, end_time, show_date } = req.body;
+  const { event_id, start_time, show_date } = req.body;
+  screen_id = "433d75b1-ef15-11f1-9814-e63b67420063";
 
-  if (!event_id || !screen_id || !start_time || !end_time || !show_date) {
+  if (!event_id || !screen_id || !start_time || !show_date) {
     return res.status(422).json({ message: "All fields are required" });
   }
 
   try {
     await pool.query(
-      `INSERT INTO shows(event_id_ref, screen_id_ref, start_time, end_time, show_date)
+      `INSERT INTO shows(event_id_ref, screen_id_ref, start_time,  show_date)
                 VALUES(?,?,?,?,?)`,
-      [event_id, screen_id, start_time, end_time, show_date],
+      [event_id, screen_id, start_time, show_date],
     );
 
     return res.status(201).json({ message: "Added" });

@@ -71,7 +71,6 @@ CREATE TABLE IF NOT EXISTS shows (
     event_id_ref CHAR(36) NOT NULL,
     screen_id_ref CHAR(36) NOT NULL,
     start_time TIME NOT NULL,
-    end_time TIME NOT NULL,
     show_date DATE NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 

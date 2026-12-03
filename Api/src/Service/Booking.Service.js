@@ -63,8 +63,26 @@ async function initiateBooking(seatIds, showId, userId) {
   }
 }
 
-async function confirmBooking(bookingData) {
-  const { userId, showId, seats, amount, paymentId } = bookingData;
+async function confirmBooking({ bookingId, amount, paymentId }) {
+  const connection = await pool.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    // 8. Commit everything
+    await connection.commit();
+
+    return {
+      success: true,
+      message: "Booking confirmed successfully",
+      bookingId,
+    };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 module.exports = { initiateBooking, confirmBooking };

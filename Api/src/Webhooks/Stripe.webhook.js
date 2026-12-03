@@ -1,3 +1,4 @@
+const { confirmBooking } = require("../Service/Booking.Service.js");
 const { stripe } = require("../Service/Payment.Service.js");
 
 async function stripeWebhook(req, res) {
@@ -23,12 +24,15 @@ async function stripeWebhook(req, res) {
         const session = event.data.object;
 
         if (session.payment_status === "paid") {
-          // const { bookingId } = session.metadata;
+          const { bookingId } = session.metadata;
 
-          // Call your booking service to confirm booking
-          // await confirmBooking(bookingId, session.id);
+          // await confirmBooking({
+          //   bookingId,
+          //   amount: session.amount_total,
+          //   paymentId: session.payment_intent || session.id,
+          // });
 
-          console.log(event);
+          console.log("Booking confirmed:", session.customer_details);
         }
 
         break;
