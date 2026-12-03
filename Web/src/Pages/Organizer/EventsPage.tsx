@@ -7,16 +7,20 @@ import { useEvents } from "../../Hooks/useEvents";
 import LoadingScreen from "../../Components/Loading";
 import ErrorState from "../../Components/Error";
 import ShowFormModal from "../../Components/Events/ShowFormModal";
+import { useShow } from "../../Hooks/useShows";
 
 function EventsPage() {
   //Event states
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
 
   //Show states
   const [isShowModalOpen, setIsShowModalOpen] = useState(false);
 
   const { isLoading, error, data, addEvent, isAdding } = useEvents();
+
+  const { addShow } = useShow();
 
   // Open modal for creating an event
   const openAddModal = () => {
@@ -37,6 +41,7 @@ function EventsPage() {
   };
 
   const handleAddShowButton = (id: string) => {
+    setSelectedEventId(id);
     setIsShowModalOpen(true);
   };
 
@@ -100,9 +105,15 @@ function EventsPage() {
 
       {isShowModalOpen && (
         <ShowFormModal
-          isOpen={isShowModalOpen}
+          isOpen={() => setIsShowModalOpen(true)}
           onClose={() => setIsShowModalOpen(false)}
-          onSubmit={(payload) => console.log(payload)}
+          onSubmit={(payload) => {
+            if (!selectedEventId) {
+              return;
+            }
+            addShow(payload, selectedEventId);
+            closeModal();
+          }}
         />
       )}
     </div>

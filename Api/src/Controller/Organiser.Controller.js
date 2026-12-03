@@ -200,29 +200,7 @@ async function addEvent(req, res) {
 async function getEvents(req, res) {
   try {
     const [events] = await pool.query(`
-      SELECT
-    e.*,
-    CASE
-        WHEN COUNT(s.show_id) = 0 THEN JSON_ARRAY()
-        ELSE JSON_ARRAYAGG(
-            JSON_OBJECT(
-                'show_id', s.show_id,
-                'show_date', s.show_date,
-                'start_time', s.start_time,
-                'end_time', s.end_time,
-                'screen', JSON_OBJECT(
-                    'screen_id', sc.screen_id,
-                    'screen_name', sc.screen_name
-                )
-            )
-        )
-    END AS shows
-FROM events AS e
-LEFT JOIN shows AS s
-    ON e.event_id = s.event_id_ref
-LEFT JOIN screens AS sc
-    ON s.screen_id_ref = sc.screen_id
-GROUP BY e.event_id;
+select * from events
       `);
     return res.status(200).json(events);
   } catch (error) {
@@ -231,18 +209,19 @@ GROUP BY e.event_id;
 }
 
 async function createShow(req, res) {
-  const { event_id, start_time, show_date } = req.body;
-  screen_id = "433d75b1-ef15-11f1-9814-e63b67420063";
+  const { eventId, startTime, screenId, showDate } = req.body;
+  console.log(req.body);
 
-  if (!event_id || !screen_id || !start_time || !show_date) {
+  if (!eventId || !screenId || !startTime || !showDate) {
+    console.log(req.body);
     return res.status(422).json({ message: "All fields are required" });
   }
 
   try {
     await pool.query(
       `INSERT INTO shows(event_id_ref, screen_id_ref, start_time,  show_date)
-                VALUES(?,?,?,?,?)`,
-      [event_id, screen_id, start_time, show_date],
+                VALUES(?,?,?,?)`,
+      [eventId, screenId, startTime, showDate],
     );
 
     return res.status(201).json({ message: "Added" });

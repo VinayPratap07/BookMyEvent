@@ -9,12 +9,13 @@ export function useShow() {
     },
   });
 
-  const addShow = (data: any) => {
+  const addShow = (data: any, eventId: string) => {
+    console.log(data);
     show({
-      eventId: data.eventId,
-      screenId: data.screenId,
-      startTime: data.startTime,
-      showDate: data.showDate,
+      eventId: eventId,
+      screenId: "433d75b1-ef15-11f1-9814-e63b67420063",
+      startTime: data.start_time,
+      showDate: data.show_date,
     });
   };
 

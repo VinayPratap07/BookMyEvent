@@ -3,7 +3,7 @@ import { FiX, FiCalendar, FiClock, FiMonitor } from "react-icons/fi";
 import type { Screen } from "../../Types/screen_Type";
 
 export interface ShowFormPayload {
-  screen_id: number;
+  screen_id: string;
   show_date: string; // YYYY-MM-DD
   start_time: string; // HH:mm
 }
@@ -40,7 +40,7 @@ const MOCK_SCREENS: Screen[] = [
 ];
 
 interface ShowFormModalProps {
-  isOpen: boolean;
+  isOpen: () => void;
   onClose: () => void;
   onSubmit: (payload: ShowFormPayload) => void;
   screens?: Screen[];
@@ -79,18 +79,8 @@ function ShowFormModal({
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const parsedScreenId = Number(screenId);
-    if (
-      !showDate ||
-      !startTime ||
-      !Number.isInteger(parsedScreenId) ||
-      parsedScreenId <= 0
-    ) {
-      return;
-    }
-
     onSubmit({
-      screen_id: parsedScreenId,
+      screen_id: "parsedScreenId",
       show_date: showDate,
       start_time: startTime,
     });
