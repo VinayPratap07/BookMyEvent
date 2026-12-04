@@ -45,7 +45,6 @@ async function getAvailableShows(req, res) {
 
         sh.show_id,
         sh.start_time,
-        sh.end_time,
         sh.show_date,
 
         sc.screen_id,
@@ -139,20 +138,25 @@ async function getSeats(req, res) {
 
   try {
     const [seats] = await pool.query(
-      `SELECT 
-        ss.show_seat_id,
-        ss.status,
-        ss.price,
-        s.row_label,
-        s.seat_number,
-        s.seat_type
-       FROM show_seats AS ss
-       INNER JOIN seats AS s
-        ON ss.seat_id_ref = s.seat_id
-       WHERE ss.show_id_ref = ?;`,
+      `SELECT
+    s.seat_id,
+    s.row_label,
+    s.seat_number,
+    s.cell_type,
+    s.seat_type,
+    ss.show_seat_id,
+    ss.status,
+    ss.price
+FROM shows AS sh
+INNER JOIN seats AS s
+    ON s.screen_id_ref = sh.screen_id_ref
+LEFT JOIN show_seats AS ss
+    ON ss.seat_id_ref = s.seat_id
+    AND ss.show_id_ref = sh.show_id
+WHERE sh.show_id = ?
+ORDER BY s.row_label ASC, s.seat_number ASC;`,
       [showId],
     );
-
     if (!seats) {
       return res.status(404).json({ message: "Seats not found" });
     }

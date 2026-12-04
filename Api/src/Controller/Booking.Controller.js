@@ -22,7 +22,6 @@ async function BookingSummary(req, res) {
         sh.show_id,
         sh.show_date,
         sh.start_time,
-        sh.end_time,
         e.event_id,
         e.event_name,
         e.event_description,

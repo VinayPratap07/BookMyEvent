@@ -242,15 +242,21 @@ async function setSeatPricingForShow(req, res) {
     });
   }
 
-  // Validate all seat types and prices
   const seenTypes = new Set();
 
   for (const item of seat_prices) {
+    if (!item || typeof item !== "object") {
+      return res.status(422).json({
+        message: "Invalid seat pricing data",
+      });
+    }
+
     const { seat_type, price } = item;
 
     if (
       typeof seat_type !== "string" ||
       !seat_type.trim() ||
+      typeof price !== "number" ||
       !Number.isFinite(price) ||
       price < 0
     ) {
@@ -270,55 +276,71 @@ async function setSeatPricingForShow(req, res) {
     seenTypes.add(normalizedType);
   }
 
+  const connection = await pool.getConnection();
+
   try {
-    // Confirm that the show exists
-    // const [shows] = await pool.query(
-    //   `SELECT show_id FROM shows WHERE show_id = ?`,
-    //   [show_id],
-    // );
+    await connection.beginTransaction();
 
-    // if (shows.length === 0) {
-    //   await connection.rollback();
+    // Verify that the show exists
+    const [shows] = await connection.query(
+      `SELECT show_id, screen_id_ref
+       FROM shows
+       WHERE show_id = ?
+       FOR UPDATE`,
+      [show_id],
+    );
 
-    //   return res.status(404).json({
-    //     message: "Show not found",
-    //   });
-    // }
+    if (shows.length === 0) {
+      await connection.rollback();
+
+      return res.status(404).json({
+        message: "Show not found",
+      });
+    }
 
     let totalSeatsPriced = 0;
 
     for (const item of seat_prices) {
-      const { seat_type, price } = item;
+      const seatType = item.seat_type.trim();
+      const price = item.price;
 
-      // Assign the price to every seat of this type
-      // belonging to this screen's show
-      const [result] = await pool.query(
+      // Insert or update all seats belonging to this category
+      // Only actual seat cells are included (not aisles or gaps).
+      const [result] = await connection.query(
         `INSERT INTO show_seats
           (show_id_ref, seat_id_ref, price)
-         SELECT ?, s.seat_id, ?
-         FROM seats s
-         INNER JOIN shows sh
-           ON sh.show_id = ?
-         WHERE s.screen_id_ref = sh.screen_id_ref
-           AND LOWER(s.seat_type) = LOWER(?)
-         ON DUPLICATE KEY UPDATE
-           price = VALUES(price)`,
-        [show_id, price, show_id, seat_type.trim()],
+        SELECT
+          ?,
+          s.seat_id,
+          ?
+        FROM seats AS s
+        WHERE s.screen_id_ref = ?
+          AND s.cell_type = 'seat'
+          AND LOWER(s.seat_type) = LOWER(?)
+        ON DUPLICATE KEY UPDATE
+          price = VALUES(price)`,
+        [show_id, price, shows[0].screen_id_ref, seatType],
       );
 
       totalSeatsPriced += result.affectedRows;
     }
+
+    await connection.commit();
 
     return res.status(200).json({
       message: "Seat pricing configured successfully",
       total_seats_affected: totalSeatsPriced,
     });
   } catch (error) {
-    console.error(error);
+    await connection.rollback();
+
+    console.error("Seat pricing error:", error);
 
     return res.status(500).json({
       message: "Failed to configure seat pricing",
     });
+  } finally {
+    connection.release();
   }
 }
 

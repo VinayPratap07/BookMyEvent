@@ -11,13 +11,19 @@ export interface Show {
 
 export type SeatStatus = "OPEN" | "BOOKED" | "LOCKED" | "SELECTED";
 
+export type SeatCellType = "seat" | "aisle" | "gap";
+export type ShowSeatStatus = "OPEN" | "BOOKED" | "LOCKED" | "RESERVED";
+
 export interface ApiShowSeat {
-  show_seat_id: string;
-  status: "OPEN" | "BOOKED" | "LOCKED" | string;
-  price: string;
+  seat_id: string;
   row_label: string;
-  seat_number: number;
-  seat_type: string;
+  seat_number: number; // Note: Ensure your backend sends grid column position if aisles/gaps share numbers
+  cell_type: SeatCellType;
+  category: string;
+  seat_type: string | null;
+  show_seat_id: string | null;
+  status: ShowSeatStatus | string | null;
+  price: string | number | null;
 }
 
 export interface GroupedRow {
