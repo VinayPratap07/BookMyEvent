@@ -20,6 +20,7 @@ import ManageVenue from "../Pages/Organizer/ManageVenuePage";
 import ScreensLayout from "../Pages/Organizer/ScreensLayout";
 import EventsPage from "../Pages/Organizer/EventsPage";
 import ProfileComponent from "../Components/UsersComponents/ProfileComponent";
+import SetPricingPage from "../Pages/Organizer/SetPricingPage";
 
 const router = createBrowserRouter([
   //User Routes
@@ -110,6 +111,10 @@ const router = createBrowserRouter([
           {
             path: "venue",
             element: <ManageVenue />,
+          },
+          {
+            path: "show/pricing",
+            element: <SetPricingPage />,
           },
         ],
       },

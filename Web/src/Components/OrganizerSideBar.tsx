@@ -10,6 +10,7 @@ import {
 } from "react-icons/md";
 import { FiChevronRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+import { BsCashStack } from "react-icons/bs";
 
 interface OrganizerNavItem {
   id: Number;
@@ -37,6 +38,12 @@ const mainNavItems: OrganizerNavItem[] = [
     navLink: "bookings",
     label: "Bookings",
     icon: MdOutlineConfirmationNumber,
+  },
+  {
+    id: 6,
+    navLink: "show/pricing",
+    label: "Set Pricing",
+    icon: BsCashStack,
   },
   { id: 5, navLink: "settings", label: "Settings", icon: MdOutlineSettings },
 ];

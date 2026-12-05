@@ -73,3 +73,9 @@ export const uploadShow = async (data: {
   const res = await api.post("/show", data, { withCredentials: true });
   return res.data;
 };
+
+export const getShow = async () => {
+  const res = await api.get("/show", { withCredentials: true });
+
+  return res.data.shows;
+};
