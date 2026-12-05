@@ -231,7 +231,77 @@ async function createShow(req, res) {
   }
 }
 
-async function getShows(req, res) {}
+async function getShows(req, res) {
+  const { venueId } = req.user;
+
+  try {
+    const [shows] = await pool.query(
+      `SELECT
+    sh.show_id,
+    sh.show_date,
+    sh.start_time,
+
+    e.event_id,
+    e.event_name,
+    e.event_type,
+    e.event_image,
+    e.event_duration,
+    e.language,
+    e.min_age,
+
+    sc.screen_id,
+    sc.screen_name,
+
+    MAX(CASE
+        WHEN s.seat_type = 'STANDARD' THEN ss.price
+    END) AS standard_price,
+
+    MAX(CASE
+        WHEN s.seat_type = 'PREMIUM' THEN ss.price
+    END) AS premium_price,
+
+    MAX(CASE
+        WHEN s.seat_type = 'VIP' THEN ss.price
+    END) AS vip_price
+
+FROM shows sh
+
+JOIN events e
+    ON sh.event_id_ref = e.event_id
+
+JOIN screens sc
+    ON sh.screen_id_ref = sc.screen_id
+
+LEFT JOIN show_seats ss
+    ON sh.show_id = ss.show_id_ref
+
+LEFT JOIN seats s
+    ON ss.seat_id_ref = s.seat_id
+
+WHERE sc.venue_id_ref = ?
+
+GROUP BY
+    sh.show_id,
+    e.event_id,
+    sc.screen_id
+
+ORDER BY
+    sh.show_date,
+    sh.start_time;`,
+      [venueId],
+    );
+
+    if (shows.length === 0) {
+      return res.status(404).json({ res: "No shows found" });
+    }
+
+    return res.status(200).json({ shows });
+  } catch (error) {
+    console.log(error);
+
+    return res.status(500).json(error);
+  }
+}
 
 async function setSeatPricingForShow(req, res) {
   const { show_id, seat_prices } = req.body;
@@ -354,4 +424,5 @@ module.exports = {
   setSeatPricingForShow,
   getScreenLayout,
   getEvents,
+  getShows,
 };
