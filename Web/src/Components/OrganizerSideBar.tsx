@@ -35,17 +35,18 @@ const mainNavItems: OrganizerNavItem[] = [
   { id: 3, navLink: "venue", label: "Venue", icon: MdOutlinePlace },
   {
     id: 4,
-    navLink: "bookings",
-    label: "Bookings",
-    icon: MdOutlineConfirmationNumber,
-  },
-  {
-    id: 6,
     navLink: "show/pricing",
     label: "Set Pricing",
     icon: BsCashStack,
   },
-  { id: 5, navLink: "settings", label: "Settings", icon: MdOutlineSettings },
+  {
+    id: 5,
+    navLink: "bookings",
+    label: "Bookings",
+    icon: MdOutlineConfirmationNumber,
+  },
+
+  { id: 6, navLink: "settings", label: "Settings", icon: MdOutlineSettings },
 ];
 
 function OrganizerSidebar() {
