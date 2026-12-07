@@ -1,7 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
-import { getShow } from "../API/OrganizerApi";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getShow, uploadShowPrice } from "../API/OrganizerApi";
+import type { ShowSeatPrices } from "../Types/PricingPage_Types";
 
 export function usePricing() {
+  const queryClient = useQueryClient();
+
   const {
     isLoading,
     error,
@@ -12,7 +15,22 @@ export function usePricing() {
     refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
-  console.log(shows);
 
-  return { isLoading, error, shows };
+  const mutation = useMutation({
+    mutationFn: uploadShowPrice,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["ActiveShows"],
+      });
+    },
+  });
+
+  const addPrices = (data: ShowSeatPrices) => {
+    mutation.mutate({
+      show_id: data.show_id,
+      seat_prices: data.seat_prices,
+    });
+  };
+
+  return { isLoading, error, shows, addPrices };
 }

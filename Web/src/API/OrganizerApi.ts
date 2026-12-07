@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { ScreenLayoutPayload } from "../Types/ScreenLayout_Type";
+import type { ShowSeatPrices } from "../Types/PricingPage_Types";
 
 const api = axios.create({
   baseURL: "http://localhost:3000/api/organiser",
@@ -78,4 +79,9 @@ export const getShow = async () => {
   const res = await api.get("/show", { withCredentials: true });
 
   return res.data.shows;
+};
+
+export const uploadShowPrice = async (data: ShowSeatPrices) => {
+  const res = await api.post("/showSeatPrice", data, { withCredentials: true });
+  return res.data;
 };

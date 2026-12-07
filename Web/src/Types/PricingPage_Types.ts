@@ -22,3 +22,13 @@ export interface UpdateShowPricingPayload {
   premium_price: number;
   vip_price: number;
 }
+
+export interface SeatPrice {
+  seat_type: "standard" | "premium" | "vip";
+  price: number;
+}
+
+export interface ShowSeatPrices {
+  show_id: string;
+  seat_prices: SeatPrice[];
+}

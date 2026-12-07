@@ -30,6 +30,6 @@ routes.get("/events", getEvents);
 //Shows API
 routes.post("/show", createShow);
 routes.get("/show", getShows);
-routes.post("/addShowSeats", setSeatPricingForShow);
+routes.post("/showSeatPrice", setSeatPricingForShow);
 
 module.exports = routes;
