@@ -32,38 +32,44 @@ async function getAvailableShows(req, res) {
   try {
     const [shows] = await pool.query(
       `SELECT
-        e.event_id,
-        e.event_name,
-        e.event_description,
-        e.event_type,
-        e.event_image,
-        e.event_duration,
-        e.released_at,
-        e.min_age,
-        e.genere,
-        e.language,
+      e.event_id,
+      e.event_name,
+      e.event_description,
+      e.event_type,
+      e.event_image,
+      e.event_duration,
+      e.released_at,
+      e.min_age,
+      e.genere,
+      e.language,
 
-        sh.show_id,
-        sh.start_time,
-        sh.show_date,
+      sh.show_id,
+      sh.start_time,
+      sh.show_date,
 
-        sc.screen_id,
-        sc.screen_name,
+      sc.screen_id,
+      sc.screen_name,
 
-        v.venue_id,
-        v.venue_name,
-        v.venue_address
+      v.venue_id,
+      v.venue_name,
+      v.venue_address
 
-      FROM events e
-      JOIN shows sh
-        ON sh.event_id_ref = e.event_id
-      JOIN screens sc
-        ON sh.screen_id_ref = sc.screen_id
-      JOIN venue v
-        ON sc.venue_id_ref = v.venue_id
+    FROM events e
+    JOIN shows sh
+      ON sh.event_id_ref = e.event_id
+    JOIN screens sc
+      ON sh.screen_id_ref = sc.screen_id
+    JOIN venue v
+      ON sc.venue_id_ref = v.venue_id
 
-      WHERE e.event_id = ?
-      ORDER BY v.venue_name, sh.show_date, sh.start_time;`,
+    WHERE e.event_id = ?
+      AND EXISTS (
+        SELECT 1
+        FROM show_seats ss
+        WHERE ss.show_id_ref = sh.show_id
+      )
+
+    ORDER BY v.venue_name, sh.show_date, sh.start_time;`,
       [eventId],
     );
 
