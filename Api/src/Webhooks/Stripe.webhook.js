@@ -24,15 +24,7 @@ async function stripeWebhook(req, res) {
         const session = event.data.object;
 
         if (session.payment_status === "paid") {
-          const { bookingId } = session.metadata;
-
-          // await confirmBooking({
-          //   bookingId,
-          //   amount: session.amount_total,
-          //   paymentId: session.payment_intent || session.id,
-          // });
-
-          console.log("Booking confirmed:", session.customer_details);
+          await confirmBooking(session);
         }
 
         break;
