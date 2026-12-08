@@ -41,7 +41,7 @@ const mainNavItems: OrganizerNavItem[] = [
   },
   {
     id: 5,
-    navLink: "bookings",
+    navLink: "user/bookings",
     label: "Bookings",
     icon: MdOutlineConfirmationNumber,
   },
