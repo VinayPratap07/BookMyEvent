@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import {
   MdOutlineDashboard,
   MdOutlineTheaters,
-  MdOutlineAttachMoney,
   MdOutlinePlace,
   MdOutlineConfirmationNumber,
   MdOutlineSettings,
