@@ -8,61 +8,37 @@ import {
   FiHash,
 } from "react-icons/fi";
 import { MdEventSeat } from "react-icons/md";
+import { useUserBookingList } from "../../Hooks/useUserBookingList";
+import LoadingScreen from "../../Components/Loading";
+import ErrorState from "../../Components/Error";
 
-const MOCK_BOOKINGS = [
-  {
-    booking_id: "bkg-101",
-    user_id: "usr-88412",
-    user_name: "Aarav Sharma",
-    user_email: "aarav.sharma@example.com",
-    event_name: "Godzilla Minus Zero",
-    screen_name: "Audi 1 (IMAX)",
-    show_date: "2026-12-09T18:30:00.000Z",
-    start_time: "08:00:00",
-    seats: ["G-6", "G-7", "G-8"],
-    booked_at: "2026-12-08T14:22:10.000Z",
-  },
-  {
-    booking_id: "bkg-102",
-    user_id: "usr-55209",
-    user_name: "Priya Verma",
-    user_email: "priya.verma@example.com",
-    event_name: "Godzilla Minus Zero",
-    screen_name: "Audi 2 (Atmos)",
-    show_date: "2026-12-09T18:30:00.000Z",
-    start_time: "11:30:00",
-    seats: ["D-5", "D-6"],
-    booked_at: "2026-12-08T15:05:44.000Z",
-  },
-  {
-    booking_id: "bkg-103",
-    user_id: "usr-31940",
-    user_name: "Rohan Mehta",
-    user_email: "rohan.mehta@example.com",
-    event_name: "Interstellar Re-Release",
-    screen_name: "Audi 1 (IMAX)",
-    show_date: "2026-12-10T18:30:00.000Z",
-    start_time: "18:45:00",
-    seats: ["H-1", "H-2", "H-3", "H-4"],
-    booked_at: "2026-12-08T16:40:12.000Z",
-  },
-  {
-    booking_id: "bkg-104",
-    user_id: "usr-70418",
-    user_name: "Ananya Singh",
-    user_email: "ananya.singh@example.com",
-    event_name: "Dune: Messiah",
-    screen_name: "Audi 3 (4DX)",
-    show_date: "2026-12-10T18:30:00.000Z",
-    start_time: "21:15:00",
-    seats: ["B-9", "B-10"],
-    booked_at: "2026-12-08T17:12:00.000Z",
-  },
-];
+interface RawBooking {
+  booked_at: string;
+  booked_seats: string;
+  booked_show: string;
+  email: string;
+  name: string;
+  screen: string;
+  userId: string;
+}
 
-const formatDate = (isoString: any) => {
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return isoString;
+interface NormalizedBooking {
+  rowKey: string;
+  userId: string;
+  name: string;
+  email: string;
+  screen: string;
+  eventName: string;
+  showDate: string;
+  startTime: string;
+  seats: string[];
+  bookedAt: string;
+}
+
+const formatDate = (dateStr: string) => {
+  if (!dateStr) return "N/A";
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return dateStr;
   return date.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
@@ -70,7 +46,8 @@ const formatDate = (isoString: any) => {
   });
 };
 
-const formatBookedTimestamp = (isoString: any) => {
+const formatBookedTimestamp = (isoString: string) => {
+  if (!isoString) return "N/A";
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return isoString;
   return date.toLocaleString("en-IN", {
@@ -83,24 +60,84 @@ const formatBookedTimestamp = (isoString: any) => {
   });
 };
 
+// Parses "Ramayana - 2026-12-11 21:07:00" safely even if movie title contains " - "
+const parseBookedShow = (bookedShow: string) => {
+  if (!bookedShow) {
+    return { eventName: "Unknown Show", showDate: "", startTime: "" };
+  }
+
+  const lastSeparatorIndex = bookedShow.lastIndexOf(" - ");
+  if (lastSeparatorIndex === -1) {
+    return { eventName: bookedShow, showDate: "", startTime: "" };
+  }
+
+  const eventName = bookedShow.slice(0, lastSeparatorIndex).trim();
+  const dateTimePart = bookedShow.slice(lastSeparatorIndex + 3).trim();
+  const [showDate = "", rawTime = ""] = dateTimePart.split(" ");
+
+  return {
+    eventName,
+    showDate,
+    startTime: rawTime.slice(0, 5), // "21:07:00" -> "21:07"
+  };
+};
+
 function BookingsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedScreen, setSelectedScreen] = useState("all");
 
+  const { isLoading, error, data } = useUserBookingList();
+  console.log(data);
+
+  // Normalize API payload once when `data` updates
+  const bookings: NormalizedBooking[] = useMemo(() => {
+    const rawList: RawBooking[] = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.data)
+        ? data.data
+        : [];
+
+    return rawList.map((item, index) => {
+      const { eventName, showDate, startTime } = parseBookedShow(
+        item.booked_show,
+      );
+
+      const seats = item.booked_seats
+        ? item.booked_seats
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
+
+      return {
+        rowKey: `${item.userId}-${item.booked_at}-${index}`,
+        userId: item.userId || "N/A",
+        name: item.name || "Unknown User",
+        email: item.email || "",
+        screen: item.screen || "Unassigned",
+        eventName,
+        showDate,
+        startTime,
+        seats,
+        bookedAt: item.booked_at || "",
+      };
+    });
+  }, [data]);
+
   const screenOptions = useMemo(() => {
-    const unique = new Set();
-    MOCK_BOOKINGS.forEach((b) => {
-      if (b.screen_name) unique.add(b.screen_name);
+    const unique = new Set<string>();
+    bookings.forEach((b) => {
+      if (b.screen) unique.add(b.screen);
     });
     return Array.from(unique);
-  }, []);
+  }, [bookings]);
 
   const filteredBookings = useMemo(() => {
     const query = searchTerm.toLowerCase().trim();
 
-    return MOCK_BOOKINGS.filter((booking) => {
+    return bookings.filter((booking) => {
       const matchesScreen =
-        selectedScreen === "all" || booking.screen_name === selectedScreen;
+        selectedScreen === "all" || booking.screen === selectedScreen;
 
       if (!matchesScreen) return false;
       if (!query) return true;
@@ -108,17 +145,26 @@ function BookingsPage() {
       const seatList = booking.seats.join(" ").toLowerCase();
 
       return (
-        booking.user_name.toLowerCase().includes(query) ||
-        booking.user_id.toLowerCase().includes(query) ||
-        booking.event_name.toLowerCase().includes(query) ||
+        booking.name.toLowerCase().includes(query) ||
+        booking.email.toLowerCase().includes(query) ||
+        booking.userId.toLowerCase().includes(query) ||
+        booking.eventName.toLowerCase().includes(query) ||
         seatList.includes(query)
       );
     });
-  }, [searchTerm, selectedScreen]);
+  }, [bookings, searchTerm, selectedScreen]);
 
   const totalSeatsBooked = useMemo(() => {
     return filteredBookings.reduce((sum, b) => sum + b.seats.length, 0);
   }, [filteredBookings]);
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  if (error) {
+    return <ErrorState />;
+  }
 
   return (
     <div className="w-full min-h-screen bg-[#0c0d12] text-gray-200 p-6 sm:p-8 font-sans space-y-8">
@@ -159,7 +205,7 @@ function BookingsPage() {
           <FiSearch className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Search by user name, user ID, show, or seat (e.g. G-6)..."
+            placeholder="Search by user name, email, ID, show, or seat (e.g. B7)..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full bg-[#161822] border border-[#23263b] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-gray-500 outline-none focus:border-purple-600 transition-colors"
@@ -209,45 +255,52 @@ function BookingsPage() {
               <tbody className="divide-y divide-[#23263b]/70 text-xs">
                 {filteredBookings.map((booking) => (
                   <tr
-                    key={booking.booking_id}
+                    key={booking.rowKey}
                     className="hover:bg-purple-950/15 transition-colors"
                   >
                     {/* User ID */}
                     <td className="py-4 px-5 font-mono text-gray-400 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0c0d12] border border-[#23263b] text-[11px]">
+                      <span
+                        title={booking.userId}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0c0d12] border border-[#23263b] text-[11px]"
+                      >
                         <FiHash className="w-3 h-3 text-purple-400" />
-                        {booking.user_id}
+                        {booking.userId.slice(0, 8)}...
                       </span>
                     </td>
 
                     {/* User Name */}
                     <td className="py-4 px-5 whitespace-nowrap">
                       <div className="font-bold text-white text-sm">
-                        {booking.user_name}
+                        {booking.name}
                       </div>
                       <div className="text-[11px] text-gray-500 mt-0.5">
-                        {booking.user_email}
+                        {booking.email}
                       </div>
                     </td>
 
                     {/* Show & Screen Details */}
                     <td className="py-4 px-5">
                       <div className="font-bold text-white">
-                        {booking.event_name}
+                        {booking.eventName}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 mt-1 text-[11px] text-gray-400">
                         <span className="flex items-center gap-1 text-purple-300 font-medium">
                           <FiMonitor className="w-3 h-3" />
-                          {booking.screen_name}
+                          {booking.screen}
                         </span>
-                        <span className="flex items-center gap-1">
-                          <FiCalendar className="w-3 h-3 text-gray-500" />
-                          {formatDate(booking.show_date)}
-                        </span>
-                        <span className="flex items-center gap-1 font-mono">
-                          <FiClock className="w-3 h-3 text-gray-500" />
-                          {booking.start_time.slice(0, 5)}
-                        </span>
+                        {booking.showDate && (
+                          <span className="flex items-center gap-1">
+                            <FiCalendar className="w-3 h-3 text-gray-500" />
+                            {formatDate(booking.showDate)}
+                          </span>
+                        )}
+                        {booking.startTime && (
+                          <span className="flex items-center gap-1 font-mono">
+                            <FiClock className="w-3 h-3 text-gray-500" />
+                            {booking.startTime}
+                          </span>
+                        )}
                       </div>
                     </td>
 
@@ -267,7 +320,7 @@ function BookingsPage() {
 
                     {/* Time Booked */}
                     <td className="py-4 px-5 whitespace-nowrap font-mono text-[11px] text-gray-300">
-                      {formatBookedTimestamp(booking.booked_at)}
+                      {formatBookedTimestamp(booking.bookedAt)}
                     </td>
                   </tr>
                 ))}

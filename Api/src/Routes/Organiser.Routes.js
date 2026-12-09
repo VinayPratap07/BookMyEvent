@@ -10,6 +10,7 @@ const {
   getEvents,
   getScreenLayout,
   getShows,
+  getUserBookingList,
 } = require("../Controller/Organiser.Controller");
 const { validateScreenLayout } = require("../Middleware/validateScreenLayout");
 
@@ -31,5 +32,8 @@ routes.get("/events", getEvents);
 routes.post("/show", createShow);
 routes.get("/show", getShows);
 routes.post("/showSeatPrice", setSeatPricingForShow);
+
+//User API
+routes.get("/users", getUserBookingList);
 
 module.exports = routes;

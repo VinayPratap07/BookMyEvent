@@ -85,3 +85,8 @@ export const uploadShowPrice = async (data: ShowSeatPrices) => {
   const res = await api.post("/showSeatPrice", data, { withCredentials: true });
   return res.data;
 };
+
+export const getBookingList = async () => {
+  const res = await api.get("/users", { withCredentials: true });
+  return res.data.users;
+};

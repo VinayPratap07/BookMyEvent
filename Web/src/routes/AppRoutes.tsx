@@ -21,7 +21,7 @@ import ScreensLayout from "../Pages/Organizer/ScreensLayout";
 import EventsPage from "../Pages/Organizer/EventsPage";
 import ProfileComponent from "../Components/UsersComponents/ProfileComponent";
 import SetPricingPage from "../Pages/Organizer/SetPricingPage";
-import BookingsPage from "../Pages/Organizer/BookingsPage";
+import BookingsPage from "../Pages/Organizer/UserBookingListPage";
 
 const router = createBrowserRouter([
   //User Routes

@@ -414,6 +414,80 @@ async function setSeatPricingForShow(req, res) {
   }
 }
 
+async function getUserBookingList(req, res) {
+  const { venueId } = req.user;
+
+  try {
+    const [users] = await pool.query(
+      `SELECT
+          u.user_id AS userId,
+          u.full_name AS name,
+          u.email,
+
+          CONCAT(e.event_name, ' - ', sh.show_date, ' ', sh.start_time) AS booked_show,
+
+          s.screen_name AS screen,
+
+          GROUP_CONCAT(
+              CONCAT(se.row_label, se.seat_number)
+              ORDER BY se.row_label, se.seat_number
+              SEPARATOR ', '
+          ) AS booked_seats,
+
+          b.created_at AS booked_at
+
+      FROM bookings b
+
+      JOIN users u
+          ON b.booked_by = u.user_id
+
+      JOIN shows sh
+          ON b.show_id = sh.show_id
+
+      JOIN events e
+          ON sh.event_id_ref = e.event_id
+
+      JOIN screens s
+          ON sh.screen_id_ref = s.screen_id
+
+      JOIN venue v
+          ON s.venue_id_ref = v.venue_id
+
+      JOIN booking_seats bs
+          ON b.booking_id = bs.booking_id_ref
+
+      JOIN show_seats ss
+          ON bs.show_seat_id_ref = ss.show_seat_id
+
+      JOIN seats se
+          ON ss.seat_id_ref = se.seat_id
+
+      WHERE
+          v.venue_id = ?
+
+          AND b.status = 'BOOKED'
+
+      GROUP BY
+          u.user_id,
+          u.full_name,
+          u.email,
+          e.event_id,
+          sh.show_id,
+          s.screen_id,
+          b.booking_id,
+          b.created_at
+
+      ORDER BY b.created_at DESC;`,
+      [venueId],
+    );
+
+    return res.status(200).json({ users });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ error });
+  }
+}
+
 module.exports = {
   createVenue,
   createScreen,
@@ -425,4 +499,5 @@ module.exports = {
   getScreenLayout,
   getEvents,
   getShows,
+  getUserBookingList,
 };
