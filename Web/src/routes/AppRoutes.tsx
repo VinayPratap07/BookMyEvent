@@ -22,6 +22,7 @@ import EventsPage from "../Pages/Organizer/EventsPage";
 import ProfileComponent from "../Components/UsersComponents/ProfileComponent";
 import SetPricingPage from "../Pages/Organizer/SetPricingPage";
 import BookingsPage from "../Pages/Organizer/UserBookingListPage";
+import UserBookings from "../Components/UsersComponents/UserBookings";
 
 const router = createBrowserRouter([
   //User Routes
@@ -47,6 +48,7 @@ const router = createBrowserRouter([
           },
           {
             path: "bookings",
+            element: <UserBookings />,
           },
           {
             path: "devices",
