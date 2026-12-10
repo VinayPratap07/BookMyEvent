@@ -34,3 +34,8 @@ export const logoutUser = async () => {
 
   return res.data;
 };
+
+export const userAuth = async () => {
+  const res = await api.get("/auth", { withCredentials: true });
+  return res;
+};

@@ -128,4 +128,12 @@ async function logOutUser(req, res) {
   });
 }
 
-module.exports = { getCurrUser, registerUser, loginUser, logOutUser };
+async function authUser(req, res) {
+  if (req.user) {
+    return res.status(200).json({ status: "Autharised", user: req.user });
+  } else {
+    return res.status(404).json({ status: "Unautharised user" });
+  }
+}
+
+module.exports = { getCurrUser, registerUser, loginUser, logOutUser, authUser };
