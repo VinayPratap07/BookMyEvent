@@ -28,3 +28,9 @@ export const initiateBooking = async (data: {
 
   return res.data;
 };
+
+//Get user tickets
+export const getUserBooking = async () => {
+  const res = await api.get("/bookings", { withCredentials: true });
+  return res.data;
+};
