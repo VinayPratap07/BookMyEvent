@@ -11,6 +11,7 @@ import { MdEventSeat } from "react-icons/md";
 import { useUserBookingList } from "../../Hooks/useUserBookingList";
 import LoadingScreen from "../../Components/Loading";
 import ErrorState from "../../Components/Error";
+import { FormatDate, FormatTime } from "../../Utils/Date&Time";
 
 interface RawBooking {
   booked_at: string;
@@ -34,31 +35,6 @@ interface NormalizedBooking {
   seats: string[];
   bookedAt: string;
 }
-
-const formatDate = (dateStr: string) => {
-  if (!dateStr) return "N/A";
-  const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return dateStr;
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
-
-const formatBookedTimestamp = (isoString: string) => {
-  if (!isoString) return "N/A";
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return isoString;
-  return date.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-};
 
 // Parses "Ramayana - 2026-12-11 21:07:00" safely even if movie title contains " - "
 const parseBookedShow = (bookedShow: string) => {
@@ -292,7 +268,7 @@ function BookingsPage() {
                         {booking.showDate && (
                           <span className="flex items-center gap-1">
                             <FiCalendar className="w-3 h-3 text-gray-500" />
-                            {formatDate(booking.showDate)}
+                            {FormatDate(booking.showDate)}
                           </span>
                         )}
                         {booking.startTime && (
@@ -320,7 +296,7 @@ function BookingsPage() {
 
                     {/* Time Booked */}
                     <td className="py-4 px-5 whitespace-nowrap font-mono text-[11px] text-gray-300">
-                      {formatBookedTimestamp(booking.bookedAt)}
+                      {FormatTime(booking.bookedAt)}
                     </td>
                   </tr>
                 ))}

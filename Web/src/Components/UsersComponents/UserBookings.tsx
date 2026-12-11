@@ -15,6 +15,7 @@ import { MdEventSeat } from "react-icons/md";
 import { getUserBooking } from "../../API/BookingApi";
 import LoadingScreen from "../Loading";
 import ErrorState from "../Error";
+import { FormatDate, FormatTime } from "../../Utils/Date&Time";
 
 interface ApiBooking {
   booking_id: string;
@@ -66,39 +67,6 @@ const STATUS_STYLES: Record<BookingTicket["status"], string> = {
   Completed: "bg-slate-100 text-slate-600 border-slate-200",
   Cancelled: "bg-rose-50 text-rose-600 border-rose-200",
 };
-
-function formatShowDate(isoDate: string): string {
-  const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) return isoDate;
-  return date.toLocaleDateString("en-IN", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function formatShowTime(timeStr: string): string {
-  const [hoursStr, minutesStr] = timeStr.split(":");
-  const hours = Number(hoursStr);
-  if (Number.isNaN(hours) || !minutesStr) return timeStr;
-  const period = hours >= 12 ? "PM" : "AM";
-  const hour12 = hours % 12 || 12;
-  return `${String(hour12).padStart(2, "0")}:${minutesStr} ${period}`;
-}
-
-function formatBookedAt(isoDate: string): string {
-  const date = new Date(isoDate);
-  if (Number.isNaN(date.getTime())) return isoDate;
-  return date.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-}
 
 function formatSeatTiers(rawTiers: string): string {
   return rawTiers
@@ -165,14 +133,14 @@ function UserBookings() {
         venue: item.venue_name,
         venueAddress: item.venue_address,
         screen: item.screen_name,
-        showDate: formatShowDate(item.show_date),
-        showTime: formatShowTime(item.start_time),
+        showDate: FormatDate(item.show_date),
+        showTime: FormatTime(item.start_time),
         isUpcoming,
         seats,
         seatTiers: formatSeatTiers(item.seat_types),
         totalAmount: Number(item.total_amount) || 0,
         status,
-        bookedAt: formatBookedAt(item.booked_at),
+        bookedAt: FormatDate(item.show_date) + FormatTime(item.start_time),
         paymentMethod: item.payment_method,
         paymentStatus: item.payment_status,
         transactionId: item.transaction_id,

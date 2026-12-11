@@ -8,12 +8,9 @@ import {
   FiArrowRight,
 } from "react-icons/fi";
 import type { Show } from "../../Types/Show_Types";
-import {
-  formatDisplayDate,
-  formatDisplayTime,
-  isPricingConfigured,
-} from "../../Utils/Show.Util";
+import { isPricingConfigured } from "../../Utils/Show.Util";
 import { Link } from "react-router-dom";
+import { FormatDate, FormatTime } from "../../Utils/Date&Time";
 
 interface ShowCardProps {
   show: Show;
@@ -80,7 +77,7 @@ export default function ShowCard({ show, onEdit }: ShowCardProps) {
               </span>
 
               <span className="text-slate-200 font-medium">
-                {formatDisplayDate(show.show_date)}
+                {FormatDate(show.show_date)}
               </span>
             </div>
 
@@ -91,7 +88,7 @@ export default function ShowCard({ show, onEdit }: ShowCardProps) {
               </span>
 
               <span className="text-slate-200 font-medium">
-                {formatDisplayTime(show.start_time)}
+                {FormatTime(show.start_time)}
               </span>
             </div>
 

@@ -13,6 +13,7 @@ import axios from "axios";
 import LoadingScreen from "../Loading";
 import { getUserInfo } from "../../API/UserApi";
 import ErrorState from "../Error";
+import { FormatDate } from "../../Utils/Date&Time";
 
 function ProfileComponent() {
   const navigate = useNavigate();
@@ -42,23 +43,11 @@ function ProfileComponent() {
     return <ErrorState description={errorMessage} title={statusCode} />;
   }
 
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "Not provided";
-    const parsed = new Date(dateString);
-    return isNaN(parsed.getTime())
-      ? dateString
-      : parsed.toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        });
-  };
-
   const fullName = user?.full_name || "Guest User";
   const email = user?.email || "Not provided";
   const phoneNo = user?.phone_no || "Not provided";
-  const dob = formatDate(user?.dob);
-  const createdAt = formatDate(user?.created_at);
+  const dob = FormatDate(user?.dob);
+  const createdAt = FormatDate(user?.created_at);
 
   return (
     <div className="w-full max-w-4xl bg-white rounded-3xl border border-purple-100 shadow-sm p-8 font-sans text-gray-800">

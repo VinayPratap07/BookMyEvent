@@ -1,6 +1,7 @@
 import { FiInfo } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import type { ApiShow, ApiVenue } from "../../Types/API_Response";
+import { FormatTime } from "../../Utils/Date&Time";
 
 function VenuesList({ venue }: { venue: ApiVenue }) {
   const getStatusBorder = (status: ApiShow["status"] = "available") => {
@@ -13,14 +14,6 @@ function VenuesList({ venue }: { venue: ApiVenue }) {
       default:
         return "border-emerald-500 text-emerald-600 hover:bg-emerald-50";
     }
-  };
-
-  const formatTo12Hour = (time24: string): string => {
-    return new Date(`1970-01-01T${time24}`).toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
   };
 
   return (
@@ -61,7 +54,7 @@ function VenuesList({ venue }: { venue: ApiVenue }) {
               )}`}
             >
               <span className="text-xs font-bold leading-tight">
-                {formatTo12Hour(show.start_time)}
+                {FormatTime(show.start_time)}
               </span>
               <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-500">
                 {show.screen_name}

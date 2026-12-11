@@ -8,33 +8,6 @@ export const isPricingConfigured = (show: Show): boolean => {
   return std > 0 && prem > 0 && vip > 0;
 };
 
-export const formatDisplayDate = (isoString: string): string => {
-  const datePart = isoString.slice(0, 10);
-  const [year, month, day] = datePart.split("-");
-
-  if (!year || !month || !day) return isoString;
-
-  return `${day}-${month}-${year}`;
-};
-
-export const formatDisplayTime = (time24: string): string => {
-  const [hoursStr, minutesStr] = time24.split(":");
-
-  let hours = parseInt(hoursStr, 10);
-
-  if (Number.isNaN(hours) || !minutesStr) return time24;
-
-  const ampm = hours >= 12 ? "PM" : "AM";
-
-  hours = hours % 12 || 12;
-
-  return `${String(hours).padStart(2, "0")}:${minutesStr} ${ampm}`;
-};
-
-export const isoToInputDate = (isoString: string): string => {
-  return isoString ? isoString.slice(0, 10) : "";
-};
-
 //Constants
 
 export const CENTRAL_EVENTS: CentralEvent[] = [

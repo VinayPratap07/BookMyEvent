@@ -16,25 +16,13 @@ import type {
   ShowPricingItem,
   ShowSeatPrices,
 } from "../../Types/PricingPage_Types";
+import { FormatDate, FormatTime } from "../../Utils/Date&Time";
 
 interface PriceDraft {
   standard: string;
   premium: string;
   vip: string;
 }
-
-const formatShowDate = (date: string) => {
-  const parsed = new Date(date);
-  return Number.isNaN(parsed.getTime())
-    ? date
-    : parsed.toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
-};
-
-const formatStartTime = (time: string) => time?.slice(0, 5) ?? "";
 
 function SetPricingPage() {
   const { isLoading, error, shows = [], addPrices } = usePricing();
@@ -260,11 +248,11 @@ function SetPricingPage() {
                       </span>
                       <span className="flex items-center gap-1.5">
                         <FiCalendar className="w-3.5 h-3.5 text-purple-400" />
-                        {formatShowDate(show.show_date)}
+                        {FormatDate(show.show_date)}
                       </span>
                       <span className="flex items-center gap-1.5 font-mono">
                         <FiClock className="w-3.5 h-3.5 text-purple-400" />
-                        {formatStartTime(show.start_time)}
+                        {FormatTime(show.start_time)}
                       </span>
                     </div>
 

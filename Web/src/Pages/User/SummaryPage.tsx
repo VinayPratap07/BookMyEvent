@@ -14,6 +14,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { getBookingSummary, initiateBooking } from "../../API/BookingApi";
 import LoadingScreen from "../../Components/Loading";
 import type { BookingSummaryApiResponse } from "../../Types/API_Response";
+import { FormatDate, FormatTime } from "../../Utils/Date&Time";
 
 function SummaryPage() {
   const [searchParams] = useSearchParams();
@@ -75,27 +76,6 @@ function SummaryPage() {
 
   const { showSummary, selectedSeats = [], subtotal } = data;
   const event = showSummary.event;
-
-  // Format date: "2026-11-06T18:30:00.000Z" -> "Fri, 06 Nov 2026"
-  const formattedDate = new Date(showSummary.show_date).toLocaleDateString(
-    "en-IN",
-    {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    },
-  );
-
-  // Format time string: "17:45:00" -> "05:45 PM"
-  const formatTime = (timeStr?: string) => {
-    if (!timeStr) return "";
-    const [hours, minutes] = timeStr.split(":");
-    const h = parseInt(hours, 10);
-    const ampm = h >= 12 ? "PM" : "AM";
-    const formattedHour = h % 12 || 12;
-    return `${formattedHour}:${minutes} ${ampm}`;
-  };
 
   // Financial calculations
   const basePrice =
@@ -213,11 +193,10 @@ function SummaryPage() {
                       Show Timing
                     </p>
                     <p className="text-sm font-semibold text-slate-800">
-                      {formattedDate}
+                      {FormatDate(showSummary.show_date)}
                     </p>
                     <p className="text-xs font-medium text-sky-600">
-                      {formatTime(showSummary.start_time)} -{" "}
-                      {formatTime(showSummary.end_time)}
+                      {FormatTime(showSummary.start_time)}
                     </p>
                   </div>
                 </div>
