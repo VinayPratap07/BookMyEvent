@@ -25,13 +25,9 @@ const mainNavItems: OrganizerNavItem[] = [
     label: "Dashboard",
     icon: MdOutlineDashboard,
   },
-  {
-    id: 2,
-    navLink: "manageEvents",
-    label: "Manage Events",
-    icon: MdOutlineTheaters,
-  },
-  { id: 3, navLink: "venue", label: "Venue", icon: MdOutlinePlace },
+  { id: 2, navLink: "venue", label: "Venue", icon: MdOutlinePlace },
+  { id: 3, navLink: "add/shows", label: "Shows", icon: MdOutlineTheaters },
+
   {
     id: 4,
     navLink: "show/pricing",

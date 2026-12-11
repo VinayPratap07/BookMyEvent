@@ -38,6 +38,7 @@ const formatStartTime = (time: string) => time?.slice(0, 5) ?? "";
 
 function SetPricingPage() {
   const { isLoading, error, shows = [], addPrices } = usePricing();
+  console.log(shows);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<

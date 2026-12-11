@@ -18,11 +18,11 @@ import ProtectedRoute from "./ProtectedRoute";
 import OrganizerDashboard from "../Pages/Organizer/DashboardPage";
 import ManageVenue from "../Pages/Organizer/ManageVenuePage";
 import ScreensLayout from "../Pages/Organizer/ScreensLayout";
-import EventsPage from "../Pages/Organizer/EventsPage";
 import ProfileComponent from "../Components/UsersComponents/ProfileComponent";
 import SetPricingPage from "../Pages/Organizer/SetPricingPage";
 import BookingsPage from "../Pages/Organizer/UserBookingListPage";
 import UserBookings from "../Components/UsersComponents/UserBookings";
+import ActiveShows from "../Pages/Organizer/ShowsPage";
 
 const router = createBrowserRouter([
   //User Routes
@@ -104,10 +104,6 @@ const router = createBrowserRouter([
             element: <OrganizerDashboard />,
           },
           {
-            path: "manageEvents",
-            element: <EventsPage />,
-          },
-          {
             path: "screens/layout",
             element: <ScreensLayout />,
           },
@@ -122,6 +118,10 @@ const router = createBrowserRouter([
           {
             path: "user/bookings",
             element: <BookingsPage />,
+          },
+          {
+            path: "add/shows",
+            element: <ActiveShows />,
           },
         ],
       },

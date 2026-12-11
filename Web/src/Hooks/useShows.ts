@@ -1,23 +1,34 @@
-import { useMutation } from "@tanstack/react-query";
-import { uploadShow } from "../API/OrganizerApi";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getShow, uploadShow } from "../API/OrganizerApi";
+import type { Show } from "../Types/Show_Types";
+
+export interface AddShowPayload {
+  eventId: string;
+  screenId: string;
+  startTime: string;
+  showDate: string;
+}
 
 export function useShow() {
-  const { mutate: show, isPending } = useMutation({
-    mutationFn: uploadShow,
+  const queryClient = useQueryClient();
+
+  const { mutate: addShow, isPending } = useMutation({
+    mutationFn: (payload: AddShowPayload) => uploadShow(payload),
     onSuccess: () => {
-      console.log("Show uploaded");
+      queryClient.invalidateQueries({ queryKey: ["Shows"] });
     },
   });
 
-  const addShow = (data: any, eventId: string) => {
-    console.log(data);
-    show({
-      eventId: eventId,
-      screenId: "433d75b1-ef15-11f1-9814-e63b67420063",
-      startTime: data.start_time,
-      showDate: data.show_date,
-    });
-  };
+  const {
+    data = [],
+    isLoading,
+    isError,
+  } = useQuery<Show[]>({
+    queryKey: ["Shows"],
+    queryFn: getShow,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  });
 
-  return { addShow, isPending };
+  return { addShow, isPending, data, isLoading, isError };
 }
