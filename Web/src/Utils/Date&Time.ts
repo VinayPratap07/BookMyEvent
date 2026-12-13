@@ -18,6 +18,15 @@ export const FormatTime = (time: string): string => {
   });
 };
 
-export const isoToInputDate = (isoString: string): string => {
-  return isoString ? isoString.slice(0, 10) : "";
+export const isoToInputDateTime = (isoString: string): string => {
+  if (!isoString) return "";
+
+  return new Date(isoString).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
 };

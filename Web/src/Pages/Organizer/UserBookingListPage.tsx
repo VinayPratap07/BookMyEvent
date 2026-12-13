@@ -11,7 +11,7 @@ import { MdEventSeat } from "react-icons/md";
 import { useUserBookingList } from "../../Hooks/useUserBookingList";
 import LoadingScreen from "../../Components/Loading";
 import ErrorState from "../../Components/Error";
-import { FormatDate, FormatTime } from "../../Utils/Date&Time";
+import { FormatDate, isoToInputDateTime } from "../../Utils/Date&Time";
 
 interface RawBooking {
   booked_at: string;
@@ -296,7 +296,7 @@ function BookingsPage() {
 
                     {/* Time Booked */}
                     <td className="py-4 px-5 whitespace-nowrap font-mono text-[11px] text-gray-300">
-                      {FormatTime(booking.bookedAt)}
+                      {isoToInputDateTime(booking.bookedAt)}
                     </td>
                   </tr>
                 ))}

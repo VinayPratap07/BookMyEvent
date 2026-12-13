@@ -6,7 +6,7 @@ import type { CentralEvent, Show, ShowFormData } from "../../Types/Show_Types";
 import ShowsHeader from "../../Components/Shows/ShowHeader";
 import ShowsGrid from "../../Components/Shows/ShowGrid";
 import ShowModal from "../../Components/Shows/ShowModal";
-import { isoToInputDate } from "../../Utils/Date&Time";
+import { isoToInputDateTime } from "../../Utils/Date&Time";
 
 export default function ActiveShows() {
   // Grid filter search
@@ -78,7 +78,7 @@ export default function ActiveShows() {
       language: show.language,
       min_age: show.min_age,
     });
-    setShowDate(isoToInputDate(show.show_date));
+    setShowDate(isoToInputDateTime(show.show_date));
     setScreenId(show.screen_id);
     setStartTime(show.start_time.slice(0, 5));
 
