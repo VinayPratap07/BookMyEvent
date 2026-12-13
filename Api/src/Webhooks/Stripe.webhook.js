@@ -18,6 +18,8 @@ async function stripeWebhook(req, res) {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
+  console.log(event);
+
   try {
     switch (event.type) {
       case "checkout.session.completed": {
@@ -37,7 +39,7 @@ async function stripeWebhook(req, res) {
         // Release the reserved seats
         // await releaseSeats(bookingId);
 
-        console.log("Checkout session expired:", bookingId);
+        console.log("Checkout session expired:", session);
 
         break;
       }
@@ -47,7 +49,7 @@ async function stripeWebhook(req, res) {
         const { bookingId } = session.metadata;
 
         // Handle failed delayed payment
-        console.log("Payment failed:", bookingId);
+        console.log("Payment failed:", session);
 
         break;
       }

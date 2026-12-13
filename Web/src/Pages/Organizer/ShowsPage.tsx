@@ -1,18 +1,33 @@
 import { useState } from "react";
 
 import { useShow } from "../../Hooks/useShows";
+import { useDebounce } from "../../Hooks/useDebounce";
 import type { CentralEvent, Show, ShowFormData } from "../../Types/Show_Types";
-import { CENTRAL_EVENTS, SCREENS } from "../../Utils/Show.Util";
+import { SCREENS } from "../../Utils/Show.Util";
 import ShowsHeader from "../../Components/Shows/ShowHeader";
 import ShowsGrid from "../../Components/Shows/ShowGrid";
 import ShowModal from "../../Components/Shows/ShowModal";
 import { isoToInputDate } from "../../Utils/Date&Time";
 
 export default function ActiveShows() {
-  const { data: shows, addShow, isPending, isLoading, isError } = useShow();
-
-  // Search
+  // Grid filter search
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Catalog search
+  const [eventSearch, setEventSearch] = useState("");
+  const debouncedEventSearch = useDebounce(eventSearch, 2000);
+
+  const {
+    data: shows,
+    addShow,
+    isPending,
+    isLoading,
+    isError,
+    events,
+    isSearchingEvents,
+  } = useShow(debouncedEventSearch);
+
+  console.log(events);
 
   // Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -21,7 +36,6 @@ export default function ActiveShows() {
 
   // Selected event
   const [selectedEvent, setSelectedEvent] = useState<CentralEvent | null>(null);
-
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
 
   // Form
@@ -29,7 +43,6 @@ export default function ActiveShows() {
   const [screenId, setScreenId] = useState(SCREENS[0].screen_id);
   const [startTime, setStartTime] = useState("18:00");
 
-  // Reset form
   const resetForm = () => {
     setSelectedEvent(null);
     setEditingShowId(null);
@@ -38,19 +51,20 @@ export default function ActiveShows() {
     setStartTime("18:00");
     setModalStep(1);
     setModalMode("add");
+    setEventSearch("");
   };
 
-  // Open add modal
   const openAddModal = () => {
     resetForm();
     setIsModalOpen(true);
   };
 
-  // Open edit modal
   const openEditModal = (show: Show) => {
-    const matchedEvent = CENTRAL_EVENTS.find(
-      (event) => event.event_id === show.event_id,
-    ) || {
+    setModalMode("edit");
+    setModalStep(2);
+    setEditingShowId(show.show_id);
+
+    setSelectedEvent({
       event_id: show.event_id,
       event_name: show.event_name,
       event_type: show.event_type,
@@ -58,13 +72,7 @@ export default function ActiveShows() {
       event_duration: show.event_duration,
       language: show.language,
       min_age: show.min_age,
-    };
-
-    setModalMode("edit");
-    setModalStep(2);
-    setEditingShowId(show.show_id);
-
-    setSelectedEvent(matchedEvent);
+    });
     setShowDate(isoToInputDate(show.show_date));
     setScreenId(show.screen_id);
     setStartTime(show.start_time.slice(0, 5));
@@ -72,13 +80,11 @@ export default function ActiveShows() {
     setIsModalOpen(true);
   };
 
-  // Select event from catalog
   const handleSelectEvent = (event: CentralEvent) => {
     setSelectedEvent(event);
     setModalStep(2);
   };
 
-  // Save show
   const handleSaveShow = (data: ShowFormData) => {
     if (modalMode === "add") {
       addShow(data, {
@@ -88,7 +94,6 @@ export default function ActiveShows() {
         },
       });
     } else if (modalMode === "edit" && editingShowId) {
-      // Connect your updateShow mutation here.
       console.warn(
         "Update mutation not implemented for show:",
         editingShowId,
@@ -97,7 +102,6 @@ export default function ActiveShows() {
     }
   };
 
-  // Filter shows
   const filteredShows = (shows ?? []).filter((show) => {
     const query = searchQuery.toLowerCase();
 
@@ -109,21 +113,18 @@ export default function ActiveShows() {
 
   return (
     <div className="min-h-screen bg-[#0c0a14] text-slate-100 p-6 md:p-8 font-sans">
-      {/* Header */}
       <ShowsHeader
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         onAddShow={openAddModal}
       />
 
-      {/* Loading */}
       {isLoading && (
         <div className="max-w-7xl mx-auto bg-[#151221] border border-[#241e35] rounded-2xl p-12 text-center">
           <p className="text-slate-400 text-sm">Loading active shows...</p>
         </div>
       )}
 
-      {/* Error */}
       {isError && (
         <div className="max-w-7xl mx-auto bg-red-500/10 border border-red-500/25 rounded-2xl p-12 text-center">
           <p className="text-red-400 text-sm">
@@ -132,18 +133,20 @@ export default function ActiveShows() {
         </div>
       )}
 
-      {/* Shows */}
       {!isLoading && !isError && (
         <ShowsGrid shows={filteredShows} onEdit={openEditModal} />
       )}
 
-      {/* Add / Edit Modal */}
       <ShowModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         modalMode={modalMode}
         modalStep={modalStep}
         setModalStep={setModalStep}
+        events={events ?? []}
+        eventSearch={eventSearch}
+        setEventSearch={setEventSearch}
+        isSearchingEvents={isSearchingEvents}
         selectedEvent={selectedEvent}
         onSelectEvent={handleSelectEvent}
         showDate={showDate}

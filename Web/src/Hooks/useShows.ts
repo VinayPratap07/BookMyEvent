@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getShow, uploadShow } from "../API/OrganizerApi";
-import type { Show } from "../Types/Show_Types";
+import { getEvents, getShow, uploadShow } from "../API/OrganizerApi";
+import type { CentralEvent, Show } from "../Types/Show_Types";
 
 export interface AddShowPayload {
   eventId: string;
@@ -9,8 +9,9 @@ export interface AddShowPayload {
   showDate: string;
 }
 
-export function useShow() {
+export function useShow(eventSearch: string = "") {
   const queryClient = useQueryClient();
+  const trimmedSearch = eventSearch.trim();
 
   const { mutate: addShow, isPending } = useMutation({
     mutationFn: (payload: AddShowPayload) => uploadShow(payload),
@@ -30,5 +31,26 @@ export function useShow() {
     refetchOnWindowFocus: false,
   });
 
-  return { addShow, isPending, data, isLoading, isError };
+  const {
+    data: events = [],
+    isFetching: isSearchingEvents,
+    isError: isEventsError,
+  } = useQuery<CentralEvent[]>({
+    queryKey: ["Events", trimmedSearch],
+    queryFn: () => getEvents(trimmedSearch),
+    enabled: trimmedSearch.length > 0, // Prevents initial fetch; only runs when search is non-empty
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  });
+
+  return {
+    addShow,
+    isPending,
+    data,
+    isLoading,
+    isError,
+    events,
+    isSearchingEvents,
+    isEventsError,
+  };
 }

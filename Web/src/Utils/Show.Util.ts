@@ -1,4 +1,4 @@
-import type { CentralEvent, ScreenOption, Show } from "../Types/Show_Types";
+import type { ScreenOption, Show } from "../Types/Show_Types";
 
 export const isPricingConfigured = (show: Show): boolean => {
   const std = parseFloat(show.standard_price || "0");
@@ -9,39 +9,6 @@ export const isPricingConfigured = (show: Show): boolean => {
 };
 
 //Constants
-
-export const CENTRAL_EVENTS: CentralEvent[] = [
-  {
-    event_id: "92eb6952-cc84-11f1-9d15-decd378a7cca",
-    event_name: "Godzilla Minus Zero",
-    event_type: "Movie",
-    event_image:
-      "https://resizing.flixster.com/R8z-bs5LSzziMSHSU1VGMV_9FWE=/ems.cHJkLWVtcy1hc3NldHMvbW92aWVzLzkxMTJkNTZmLWE3OTctNDQ0NC1iNTJlLWYzYjkyYmZjYTk5Yi5qcGc=",
-    event_duration: "120 min",
-    language: "Japanese",
-    min_age: 18,
-  },
-  {
-    event_id: "a8a6faa9-e1bc-11f1-b1bb-96fe767e8f1e",
-    event_name: "Dune: Part One",
-    event_type: "Movie",
-    event_image:
-      "https://m.media-amazon.com/images/M/MV5BN2FjNmEyNWMtYzM0ZS00NjIyLTg5YzYtYThlMGVjNzE1OGViXkEyXkFqcGdeQXVyMTkxNjUyNQ@@._V1_FMjpg_UX1000_.jpg",
-    event_duration: "155 min",
-    language: "English",
-    min_age: 16,
-  },
-  {
-    event_id: "3c6f326e-cc8d-11f1-9d15-decd378a7cca",
-    event_name: "Ramayana",
-    event_type: "Movie",
-    event_image:
-      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80",
-    event_duration: "180 min",
-    language: "Hindi, English",
-    min_age: 8,
-  },
-];
 
 export const SCREENS: ScreenOption[] = [
   {

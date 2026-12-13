@@ -198,10 +198,17 @@ async function addEvent(req, res) {
 }
 
 async function getEvents(req, res) {
+  const { searchQuery } = req.query;
   try {
-    const [events] = await pool.query(`
-select * from events
-      `);
+    const [events] = await pool.query(
+      `
+      SELECT *
+      FROM events
+      WHERE event_name LIKE ?
+      `,
+      [`%${searchQuery || ""}%`],
+    );
+
     return res.status(200).json(events);
   } catch (error) {
     return res.status(500).json({ msg: error.message });

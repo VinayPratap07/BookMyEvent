@@ -9,6 +9,12 @@ interface ShowModalProps {
   modalMode: "add" | "edit";
   modalStep: 1 | 2;
   setModalStep: (step: 1 | 2) => void;
+
+  events: CentralEvent[];
+  eventSearch: string;
+  setEventSearch: (value: string) => void;
+  isSearchingEvents: boolean;
+
   selectedEvent: CentralEvent | null;
   onSelectEvent: (event: CentralEvent) => void;
 
@@ -29,6 +35,10 @@ export default function ShowModal({
   modalMode,
   modalStep,
   setModalStep,
+  events,
+  eventSearch,
+  setEventSearch,
+  isSearchingEvents,
   selectedEvent,
   onSelectEvent,
   showDate,
@@ -89,7 +99,13 @@ export default function ShowModal({
 
         {/* Body */}
         {isEventSelection && (
-          <EventSelectionList onSelectEvent={onSelectEvent} />
+          <EventSelectionList
+            events={events}
+            searchQuery={eventSearch}
+            onSearchChange={setEventSearch}
+            isLoading={isSearchingEvents}
+            onSelectEvent={onSelectEvent}
+          />
         )}
 
         {modalStep === 2 && selectedEvent && (

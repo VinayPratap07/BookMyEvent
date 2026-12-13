@@ -25,8 +25,10 @@ export const getScreens = async () => {
 };
 
 //Events API
-export const getEvents = async () => {
-  const res = await api.get("/events", { withCredentials: true });
+export const getEvents = async (sQuery: string) => {
+  const res = await api.get(`/events?searchQuery=${sQuery}`, {
+    withCredentials: true,
+  });
 
   return res.data;
 };
