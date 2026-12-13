@@ -3,38 +3,14 @@ import type { Screen, ScreenFormData } from "../Types/screen_Type";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addScreens, getScreens } from "../API/OrganizerApi";
 
-const initialScreens: Screen[] = [
-  {
-    id: "SCR-01",
-    name: "Audi 1 (IMAX)",
-    type: "IMAX 2D/3D",
-    totalSeats: 320,
-    status: "Operational",
-  },
-  {
-    id: "SCR-02",
-    name: "Audi 2 (Atmos)",
-    type: "Dolby Atmos 2D",
-    totalSeats: 210,
-    status: "Operational",
-  },
-  {
-    id: "SCR-03",
-    name: "Audi 3 (4DX Dynamic)",
-    type: "4DX",
-    totalSeats: 140,
-    status: "Maintenance",
-  },
-];
-
 export function useScreens() {
-  const [screens, setScreens] = useState<Screen[]>(initialScreens);
+  const [screens, setScreens] = useState<Screen[]>([]);
   const queryClient = useQueryClient();
 
   const {
     isLoading,
     error,
-    data = [],
+    data: sc = [],
   } = useQuery({
     queryKey: ["screens"],
     queryFn: getScreens,
@@ -42,8 +18,6 @@ export function useScreens() {
     refetchOnWindowFocus: false,
     refetchOnMount: false,
   });
-
-  const sc = data?.screens ?? [];
 
   const AddMutation = useMutation({
     mutationFn: addScreens,

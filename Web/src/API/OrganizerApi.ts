@@ -21,7 +21,7 @@ export const addScreens = async (data: {
 export const getScreens = async () => {
   const res = await api.get("/screens", { withCredentials: true });
 
-  return res.data;
+  return res.data.screens;
 };
 
 //Events API

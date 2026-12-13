@@ -120,7 +120,7 @@ export default function ShowCard({ show, onEdit }: ShowCardProps) {
               </div>
 
               <Link
-                to="/organizer/user/bookings"
+                to="/organizer/show/pricing"
                 className="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs px-2.5 py-1 rounded-md transition-colors cursor-pointer shrink-0"
               >
                 <span>Set Pricing</span>

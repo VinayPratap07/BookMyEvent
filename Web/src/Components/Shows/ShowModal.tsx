@@ -1,7 +1,7 @@
 import { FiChevronLeft, FiX } from "react-icons/fi";
 import type { CentralEvent, ShowFormData } from "../../Types/Show_Types";
 import EventSelectionList from "./EventList";
-import ShowScheduleForm from "./ShowForm";
+import ShowScheduleForm, { type ScreenOption } from "./ShowForm";
 
 interface ShowModalProps {
   isOpen: boolean;
@@ -20,6 +20,7 @@ interface ShowModalProps {
 
   showDate: string;
   setShowDate: (value: string) => void;
+  screens: ScreenOption[];
   screenId: string;
   setScreenId: (value: string) => void;
   startTime: string;
@@ -43,6 +44,7 @@ export default function ShowModal({
   onSelectEvent,
   showDate,
   setShowDate,
+  screens,
   screenId,
   setScreenId,
   startTime,
@@ -113,6 +115,7 @@ export default function ShowModal({
             selectedEvent={selectedEvent}
             showDate={showDate}
             setShowDate={setShowDate}
+            screens={screens}
             screenId={screenId}
             setScreenId={setScreenId}
             startTime={startTime}

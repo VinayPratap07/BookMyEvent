@@ -1,13 +1,18 @@
 import { FiFilm } from "react-icons/fi";
-
 import type { CentralEvent, ShowFormData } from "../../Types/Show_Types";
 
-import { SCREENS } from "../../Utils/Show.Util";
+export interface ScreenOption {
+  screen_id: string;
+  label?: string;
+  screen_name?: string;
+  name?: string;
+}
 
 interface ShowScheduleFormProps {
   selectedEvent: CentralEvent;
   showDate: string;
   setShowDate: (value: string) => void;
+  screens: ScreenOption[];
   screenId: string;
   setScreenId: (value: string) => void;
   startTime: string;
@@ -22,6 +27,7 @@ export default function ShowScheduleForm({
   selectedEvent,
   showDate,
   setShowDate,
+  screens,
   screenId,
   setScreenId,
   startTime,
@@ -95,13 +101,21 @@ export default function ShowScheduleForm({
           required
           value={screenId}
           onChange={(e) => setScreenId(e.target.value)}
-          className="w-full bg-[#0f0c18] border border-[#2a2240] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500"
+          disabled={screens.length === 0}
+          className="w-full bg-[#0f0c18] border border-[#2a2240] rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500 disabled:opacity-50"
         >
-          {SCREENS.map((screen) => (
-            <option key={screen.screen_id} value={screen.screen_id}>
-              {screen.label}
-            </option>
-          ))}
+          {screens.length === 0 ? (
+            <option value="">No screens available</option>
+          ) : (
+            screens.map((screen) => (
+              <option key={screen.screen_id} value={screen.screen_id}>
+                {screen.label ??
+                  screen.screen_name ??
+                  screen.name ??
+                  screen.screen_id}
+              </option>
+            ))
+          )}
         </select>
       </div>
 
@@ -133,7 +147,7 @@ export default function ShowScheduleForm({
 
         <button
           type="submit"
-          disabled={isPending}
+          disabled={isPending || screens.length === 0}
           className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 shadow-lg shadow-purple-900/30 transition-all cursor-pointer disabled:opacity-50"
         >
           {isPending

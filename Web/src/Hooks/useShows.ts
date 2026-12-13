@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getEvents, getShow, uploadShow } from "../API/OrganizerApi";
+import {
+  getEvents,
+  getScreens,
+  getShow,
+  uploadShow,
+} from "../API/OrganizerApi";
 import type { CentralEvent, Show } from "../Types/Show_Types";
 
 export interface AddShowPayload {
@@ -43,6 +48,13 @@ export function useShow(eventSearch: string = "") {
     refetchOnWindowFocus: false,
   });
 
+  const { data: ScreensList = [] } = useQuery({
+    queryKey: ["screens"],
+    queryFn: getScreens,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+  });
+  console.log(ScreensList);
   return {
     addShow,
     isPending,
@@ -52,5 +64,6 @@ export function useShow(eventSearch: string = "") {
     events,
     isSearchingEvents,
     isEventsError,
+    ScreensList,
   };
 }

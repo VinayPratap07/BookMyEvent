@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useShow } from "../../Hooks/useShows";
 import { useDebounce } from "../../Hooks/useDebounce";
 import type { CentralEvent, Show, ShowFormData } from "../../Types/Show_Types";
-import { SCREENS } from "../../Utils/Show.Util";
 import ShowsHeader from "../../Components/Shows/ShowHeader";
 import ShowsGrid from "../../Components/Shows/ShowGrid";
 import ShowModal from "../../Components/Shows/ShowModal";
@@ -15,7 +14,7 @@ export default function ActiveShows() {
 
   // Catalog search
   const [eventSearch, setEventSearch] = useState("");
-  const debouncedEventSearch = useDebounce(eventSearch, 2000);
+  const debouncedEventSearch = useDebounce(eventSearch, 400);
 
   const {
     data: shows,
@@ -25,9 +24,8 @@ export default function ActiveShows() {
     isError,
     events,
     isSearchingEvents,
+    ScreensList,
   } = useShow(debouncedEventSearch);
-
-  console.log(events);
 
   // Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -38,16 +36,23 @@ export default function ActiveShows() {
   const [selectedEvent, setSelectedEvent] = useState<CentralEvent | null>(null);
   const [editingShowId, setEditingShowId] = useState<string | null>(null);
 
-  // Form
+  // Form — safe empty default instead of SCREENS[0].screen_id
   const [showDate, setShowDate] = useState("");
-  const [screenId, setScreenId] = useState(SCREENS[0].screen_id);
+  const [screenId, setScreenId] = useState("");
   const [startTime, setStartTime] = useState("18:00");
+
+  // Auto-select the first available screen once ScreensList loads
+  useEffect(() => {
+    if (!screenId && ScreensList?.length > 0) {
+      setScreenId(ScreensList[0].screen_id);
+    }
+  }, [ScreensList, screenId]);
 
   const resetForm = () => {
     setSelectedEvent(null);
     setEditingShowId(null);
     setShowDate("");
-    setScreenId(SCREENS[0].screen_id);
+    setScreenId(ScreensList?.[0]?.screen_id ?? "");
     setStartTime("18:00");
     setModalStep(1);
     setModalMode("add");
@@ -107,7 +112,7 @@ export default function ActiveShows() {
 
     return (
       show.event_name.toLowerCase().includes(query) ||
-      show.screen_name.toLowerCase().includes(query)
+      (show.screen_name ?? "").toLowerCase().includes(query)
     );
   });
 
@@ -151,6 +156,7 @@ export default function ActiveShows() {
         onSelectEvent={handleSelectEvent}
         showDate={showDate}
         setShowDate={setShowDate}
+        screens={ScreensList ?? []}
         screenId={screenId}
         setScreenId={setScreenId}
         startTime={startTime}
