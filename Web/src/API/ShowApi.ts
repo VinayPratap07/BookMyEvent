@@ -14,8 +14,8 @@ export const getAllEvents = async () => {
 };
 
 //Get all shows for a particular event using eventID
-export const getAllShows = async (id: string) => {
-  const res = await api.get(`/getShows/${id}`, {
+export const getAllShows = async (id: string, dateQuery: string) => {
+  const res = await api.get(`/getShows/${id}?date=${dateQuery}`, {
     withCredentials: true,
   });
 

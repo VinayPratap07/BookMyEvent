@@ -4,12 +4,14 @@ import type { HomeShowProps } from "../../Types/API_Response";
 function Card({ shows }: HomeShowProps) {
   const { event_id, event_name, event_image, genere } = shows;
 
+  const date = new Date().toISOString().split("T")[0];
+
   return (
     <article
       key={event_id}
       className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-purple-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-purple-300 hover:shadow-lg"
     >
-      <Link to={`/shows/${event_id}`}>
+      <Link to={`/shows/${event_id}?date=${date}`}>
         {/* Thumbnail */}
         <div className="relative aspect-[2/3] w-full overflow-hidden bg-slate-100">
           <img

@@ -133,6 +133,7 @@ export interface ApiEvent {
 export interface ShowsApiResponse {
   success: boolean;
   count: number;
-  event: ApiEvent;
+  message?: string;
+  event: ApiEvent | null;
   venues: ApiVenue[];
 }

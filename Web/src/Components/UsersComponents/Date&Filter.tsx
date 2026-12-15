@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { FiChevronDown, FiSearch } from "react-icons/fi";
 
 export interface DateItem {
@@ -8,9 +7,22 @@ export interface DateItem {
   fullDate: string;
 }
 
-function DateFilter() {
-  const [selectedDate, setSelectedDate] = useState<string>("2026-11-06");
+interface DateFilterProps {
+  selectedDate: string;
+  onDateChange: (date: string) => void;
+}
 
+function DateFilter({ selectedDate, onDateChange }: DateFilterProps) {
+  // Format local date as YYYY-MM-DD
+  const formatDate = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  // Generate next 7 days
   const DATES: DateItem[] = Array.from({ length: 7 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() + i);
@@ -19,23 +31,28 @@ function DateFilter() {
       dayName: date
         .toLocaleDateString("en-US", { weekday: "short" })
         .toUpperCase(),
+
       dayNumber: date.getDate(),
+
       month: date.toLocaleDateString("en-US", { month: "short" }).toUpperCase(),
-      fullDate: date.toISOString().split("T")[0],
+
+      fullDate: formatDate(date),
     };
   });
 
   return (
     <section className="sticky top-16 z-30 border-b border-purple-100 bg-white shadow-xs">
       <div className="mx-auto flex max-w-7xl flex-col divide-y divide-slate-100 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:divide-y-0 lg:px-8">
+        {/* Date Strip */}
         <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-2.5">
           {DATES.map((d) => {
             const isSelected = selectedDate === d.fullDate;
+
             return (
               <button
                 key={d.fullDate}
                 type="button"
-                onClick={() => setSelectedDate(d.fullDate)}
+                onClick={() => onDateChange(d.fullDate)}
                 className={`flex min-w-[54px] flex-col items-center rounded-xl p-2 transition-all ${
                   isSelected
                     ? "bg-purple-500 font-bold text-white shadow-sm"
@@ -43,15 +60,21 @@ function DateFilter() {
                 }`}
               >
                 <span
-                  className={`text-[10px] uppercase ${isSelected ? "text-purple-100" : "text-slate-400"}`}
+                  className={`text-[10px] uppercase ${
+                    isSelected ? "text-purple-100" : "text-slate-400"
+                  }`}
                 >
                   {d.dayName}
                 </span>
+
                 <span className="my-0.5 text-base font-bold leading-none">
                   {d.dayNumber}
                 </span>
+
                 <span
-                  className={`text-[10px] uppercase ${isSelected ? "text-purple-100" : "text-slate-400"}`}
+                  className={`text-[10px] uppercase ${
+                    isSelected ? "text-purple-100" : "text-slate-400"
+                  }`}
                 >
                   {d.month}
                 </span>
@@ -60,6 +83,7 @@ function DateFilter() {
           })}
         </div>
 
+        {/* Other Filters */}
         <div className="flex flex-wrap items-center gap-2 py-2.5 text-xs">
           {[
             "English - 2D",
