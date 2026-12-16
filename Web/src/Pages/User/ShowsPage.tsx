@@ -14,7 +14,6 @@ function EventShowPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const dateQuery = searchParams.get("date")?.trim() ?? "";
 
-  // Preserve event metadata across date switches when API returns event: null
   const [cachedEvent, setCachedEvent] =
     useState<ShowsApiResponse["event"]>(null);
 
