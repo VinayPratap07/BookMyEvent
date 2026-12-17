@@ -26,6 +26,8 @@ function SeatPage() {
     refetchOnMount: false,
   });
 
+  console.log(data);
+
   const seats: ApiShowSeat[] = data?.seats ?? [];
 
   const rows = useMemo(() => {

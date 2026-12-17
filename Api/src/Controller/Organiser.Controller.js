@@ -361,11 +361,17 @@ async function setSeatPricingForShow(req, res) {
 
     // Verify that the show exists
     const [shows] = await connection.query(
-      `SELECT show_id, screen_id_ref, show_date, start_time
-
-       FROM shows
-       WHERE show_id = ?
-       FOR UPDATE`,
+      `SELECT
+      show_id,
+      screen_id_ref,
+      show_date,
+      start_time,
+      TIMESTAMP(show_date, start_time) AS show_datetime,
+      NOW() AS current_datetime,
+      TIMESTAMP(show_date, start_time) > NOW() AS is_upcoming
+   FROM shows
+   WHERE show_id = ?
+   FOR UPDATE`,
       [show_id],
     );
 
@@ -377,18 +383,12 @@ async function setSeatPricingForShow(req, res) {
       });
     }
 
-    const show = shows[0];
-
-    const showDateTime = new Date(
-      `${show.show_date.toISOString().split("T")[0]}T${show.start_time}`,
-    );
-
-    if (showDateTime <= new Date()) {
+    if (!shows[0].is_upcoming) {
       await connection.rollback();
-      console.log("Cant set prices");
+      console.log("can not set prices");
       return res.status(422).json({
         message:
-          "Cannot update seat pricing for a show that has already started or passed",
+          "Cannot update pricing for a show that has already started or passed",
       });
     }
 
