@@ -80,7 +80,6 @@ async function loginUser(req, res) {
     );
 
     const user = rows[0];
-    console.log(user);
 
     if (!user) {
       return res.status(401).json({

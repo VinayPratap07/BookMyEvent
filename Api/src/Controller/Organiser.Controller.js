@@ -244,62 +244,63 @@ async function getShows(req, res) {
   try {
     const [shows] = await pool.query(
       `SELECT
-    sh.show_id,
-    sh.show_date,
-    sh.start_time,
+        sh.show_id,
+        sh.show_date,
+        sh.start_time,
 
-    e.event_id,
-    e.event_name,
-    e.event_type,
-    e.event_image,
-    e.event_duration,
-    e.language,
-    e.min_age,
+        e.event_id,
+        e.event_name,
+        e.event_type,
+        e.event_image,
+        e.event_duration,
+        e.language,
+        e.min_age,
 
-    sc.screen_id,
-    sc.screen_name,
+        sc.screen_id,
+        sc.screen_name,
 
-    MAX(CASE
-        WHEN s.seat_type = 'STANDARD' THEN ss.price
-    END) AS standard_price,
+        MAX(CASE
+            WHEN s.seat_type = 'STANDARD' THEN ss.price
+        END) AS standard_price,
 
-    MAX(CASE
-        WHEN s.seat_type = 'PREMIUM' THEN ss.price
-    END) AS premium_price,
+        MAX(CASE
+            WHEN s.seat_type = 'PREMIUM' THEN ss.price
+        END) AS premium_price,
 
-    MAX(CASE
-        WHEN s.seat_type = 'VIP' THEN ss.price
-    END) AS vip_price
+        MAX(CASE
+            WHEN s.seat_type = 'VIP' THEN ss.price
+        END) AS vip_price
 
-FROM shows sh
+      FROM shows sh
 
-JOIN events e
-    ON sh.event_id_ref = e.event_id
+      JOIN events e
+          ON sh.event_id_ref = e.event_id
 
-JOIN screens sc
-    ON sh.screen_id_ref = sc.screen_id
+      JOIN screens sc
+          ON sh.screen_id_ref = sc.screen_id
 
-LEFT JOIN show_seats ss
-    ON sh.show_id = ss.show_id_ref
+      LEFT JOIN show_seats ss
+          ON sh.show_id = ss.show_id_ref
 
-LEFT JOIN seats s
-    ON ss.seat_id_ref = s.seat_id
+      LEFT JOIN seats s
+          ON ss.seat_id_ref = s.seat_id
 
-WHERE sc.venue_id_ref = ?
+      WHERE sc.venue_id_ref = ?
+        AND TIMESTAMP(sh.show_date, sh.start_time) > NOW()
 
-GROUP BY
-    sh.show_id,
-    e.event_id,
-    sc.screen_id
+      GROUP BY
+          sh.show_id,
+          e.event_id,
+          sc.screen_id
 
-ORDER BY
-    sh.show_date,
-    sh.start_time;`,
+      ORDER BY
+          sh.show_date,
+          sh.start_time;`,
       [venueId],
     );
 
     if (shows.length === 0) {
-      return res.status(404).json({ res: "No shows found" });
+      return res.status(404).json({ res: "No upcoming shows found" });
     }
 
     return res.status(200).json({ shows });
@@ -360,7 +361,8 @@ async function setSeatPricingForShow(req, res) {
 
     // Verify that the show exists
     const [shows] = await connection.query(
-      `SELECT show_id, screen_id_ref
+      `SELECT show_id, screen_id_ref, show_date, start_time
+
        FROM shows
        WHERE show_id = ?
        FOR UPDATE`,
@@ -372,6 +374,21 @@ async function setSeatPricingForShow(req, res) {
 
       return res.status(404).json({
         message: "Show not found",
+      });
+    }
+
+    const show = shows[0];
+
+    const showDateTime = new Date(
+      `${show.show_date.toISOString().split("T")[0]}T${show.start_time}`,
+    );
+
+    if (showDateTime <= new Date()) {
+      await connection.rollback();
+      console.log("Cant set prices");
+      return res.status(422).json({
+        message:
+          "Cannot update seat pricing for a show that has already started or passed",
       });
     }
 
