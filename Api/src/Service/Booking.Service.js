@@ -2,17 +2,22 @@ const { pool } = require("../Database/Connection");
 const { calculatePrice } = require("./Pricing.Service");
 const { getSeats, lockSeats } = require("./Seat.Service");
 const { randomUUID } = require("crypto");
+const { acquireSeatLocks } = require("./SeatLock.Service");
 
 async function initiateBooking(seatIds, showId, userId) {
   const connection = await pool.getConnection();
+  let bookingToken = null;
+  let transactionStarted = false;
+  let transactionCommitted = false;
 
   try {
     await connection.beginTransaction();
+    transactionStarted = true;
 
-    // 1. Get database rows
+    // 1. Get database rows and lock them for this transaction
     const seats = await getSeats(connection, seatIds, showId);
 
-    // 2. Validate seat availability
+    // 2. Validate availability
     if (
       seats.length !== seatIds.length ||
       seats.some((seat) => seat.status !== "OPEN")
@@ -20,12 +25,16 @@ async function initiateBooking(seatIds, showId, userId) {
       throw new Error("SEATS_UNAVAILABLE");
     }
 
-    // 3. Temporarily reserve seats
-    const isLocked = await lockSeats(connection, seatIds, showId);
+    // 3. Acquire temporary Redis locks
+    const lockResult = await acquireSeatLocks(showId, seatIds);
 
-    if (!isLocked) {
-      throw new Error("SEAT_LOCK_FAILED");
+    if (!lockResult.success) {
+      console.log(lockResult);
+      throw new Error("SEATS_UNAVAILABLE");
     }
+
+    bookingToken = lockResult.bookingToken;
+    console.log("Booking token", bookingToken);
 
     // 4. Calculate total amount using DB prices
     const totalAmount = await calculatePrice(seats);
@@ -50,13 +59,23 @@ async function initiateBooking(seatIds, showId, userId) {
     }
 
     await connection.commit();
+    transactionCommitted = true;
 
     return {
       bookingId,
+      bookingToken,
       amount: totalAmount,
     };
   } catch (error) {
-    await connection.rollback();
+    if (transactionStarted && !transactionCommitted) {
+      await connection.rollback();
+    }
+
+    // Release Redis locks if MySQL booking creation failed
+    if (bookingToken) {
+      await releaseSeatLocks(showId, seatIds, bookingToken);
+    }
+
     throw error;
   } finally {
     connection.release();

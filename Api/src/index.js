@@ -17,12 +17,14 @@ const organiserRoutes = require("./Routes/Organiser.Routes");
 const showRoutes = require("./Routes/Show.Routes");
 const paymentRoutes = require("./Routes/Payment.Routes");
 const bookingRoutes = require("./Routes/Booking.Routes");
+const { connectRedis } = require("./Database/redis");
 
 const app = express();
 const PORT = process.env.PORT;
 
 //Database connection
 connectDB();
+connectRedis();
 
 //CORS
 const corsOptions = {

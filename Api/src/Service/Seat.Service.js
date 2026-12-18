@@ -14,6 +14,7 @@ async function getSeats(connection, seatIds, showId) {
   return seats;
 }
 
+//Not required as of now
 async function lockSeats(connection, seatIds, showId) {
   const [result] = await connection.query(
     `UPDATE show_seats
