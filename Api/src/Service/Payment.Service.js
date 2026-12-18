@@ -2,7 +2,13 @@ const Stripe = require("stripe");
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-async function createPaymentSession(amount, ticketName, bookingId, userId) {
+async function createPaymentSession(
+  amount,
+  ticketName,
+  bookingId,
+  userId,
+  bookingToken,
+) {
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
 
@@ -12,6 +18,7 @@ async function createPaymentSession(amount, ticketName, bookingId, userId) {
     metadata: {
       bookingId,
       userId,
+      bookingToken,
     },
 
     line_items: [
