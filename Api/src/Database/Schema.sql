@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS show_seats (
     show_seat_id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     show_id_ref CHAR(36) NOT NULL,
     seat_id_ref CHAR(36) NOT NULL,
-    status ENUM('BOOKED', 'LOCKED', 'OPEN')
+    status ENUM('BOOKED', 'OPEN')
         NOT NULL DEFAULT 'OPEN',
     price DECIMAL(10,2) NOT NULL,
 
@@ -124,8 +124,8 @@ CREATE TABLE IF NOT EXISTS payment_info (
     transaction_id VARCHAR(255) NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     payment_method VARCHAR(50) NOT NULL,
-    payment_status ENUM('PROCESSING', 'COMPLETED', 'FAILED') 
-        NOT NULL DEFAULT 'PROCESSING',
+    payment_status ENUM('COMPLETED', 'FAILED') 
+        NOT NULL DEFAULT 'COMPLETED',
     completed_at DATETIME NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
