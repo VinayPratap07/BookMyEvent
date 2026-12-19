@@ -8,6 +8,7 @@ async function createPaymentSession(
   bookingId,
   userId,
   bookingToken,
+  showId,
 ) {
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
@@ -19,6 +20,7 @@ async function createPaymentSession(
       bookingId,
       userId,
       bookingToken,
+      showId,
     },
 
     line_items: [

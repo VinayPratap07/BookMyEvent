@@ -2,7 +2,8 @@ const { pool } = require("../Database/Connection");
 const { calculatePrice } = require("./Pricing.Service");
 const { getSeats } = require("./Seat.Service");
 const { randomUUID } = require("crypto");
-const { acquireSeatLocks } = require("./SeatLock.Service");
+const { acquireSeatLocks, releaseSeatLocks } = require("./SeatLock.Service");
+const { isSeatLocked } = require("../Utils/BookingHelper");
 
 async function initiateBooking(seatIds, showId, userId) {
   const connection = await pool.getConnection();
@@ -11,6 +12,11 @@ async function initiateBooking(seatIds, showId, userId) {
   let transactionCommitted = false;
 
   try {
+    const locked = await isSeatLocked(showId, seatIds);
+    if (locked) {
+      throw new Error("SEATS_UNAVAILABLE");
+    }
+
     await connection.beginTransaction();
     transactionStarted = true;
 
@@ -85,54 +91,82 @@ async function initiateBooking(seatIds, showId, userId) {
 async function confirmBooking(session) {
   const connection = await pool.getConnection();
 
+  let transactionCommitted = false;
+
   try {
     await connection.beginTransaction();
 
     const bookingId = session.metadata.bookingId;
+    const bookingToken = session.metadata.bookingToken;
+    const showId = session.metadata.showId;
     const paymentIntentId = session.payment_intent;
 
-    // Convert paise to rupees
     const amount = session.amount_total / 100;
-
-    // Convert Unix timestamp to JavaScript Date
     const completedAt = new Date(session.created * 1000);
 
-    const paymentMethod = "Card";
-
-    //Creating confirmed payment entry
-    await connection.query(
-      `INSERT INTO payment_info
-      (
-        booking_id_ref,
-        transaction_id,
-        amount,
-        payment_method,
-        payment_status,
-        completed_at
-      )
-      VALUES (?, ?, ?, ?, ?, ?)`,
-      [
-        bookingId,
-        paymentIntentId,
-        amount,
-        paymentMethod,
-        "COMPLETED",
-        completedAt,
-      ],
-    );
-
-    // Update reserved seats to BOOKED
-    await connection.query(
-      `UPDATE show_seats ss
-   JOIN booking_seats bs
-      ON ss.show_seat_id = bs.show_seat_id_ref
-   SET ss.status = 'BOOKED'
-   WHERE bs.booking_id_ref = ?
-   AND ss.status = 'LOCKED'`,
+    // 1. Check booking status
+    const [bookings] = await connection.query(
+      `SELECT status
+       FROM bookings
+       WHERE booking_id = ?
+       FOR UPDATE`,
       [bookingId],
     );
 
-    // Update booking status
+    if (!bookings.length) {
+      throw new Error("BOOKING_NOT_FOUND");
+    }
+
+    if (bookings[0].status === "BOOKED") {
+      await connection.commit();
+      transactionCommitted = true;
+
+      return {
+        success: true,
+        message: "Booking already confirmed",
+        bookingId,
+      };
+    }
+
+    // 2. Insert payment
+    await connection.query(
+      `INSERT INTO payment_info
+       (
+         booking_id_ref,
+         transaction_id,
+         amount,
+         payment_method,
+         payment_status,
+         completed_at
+       )
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [bookingId, paymentIntentId, amount, "Card", "COMPLETED", completedAt],
+    );
+
+    // 3. Retrieve seat IDs
+    const [rows] = await connection.query(
+      `SELECT ss.show_seat_id
+       FROM show_seats ss
+       JOIN booking_seats bs
+         ON ss.show_seat_id = bs.show_seat_id_ref
+       WHERE bs.booking_id_ref = ?`,
+      [bookingId],
+    );
+
+    const seatIds = rows.map((row) => row.show_seat_id);
+
+    // 4. Update seats
+    await connection.query(
+      `UPDATE show_seats ss
+       JOIN booking_seats bs
+         ON ss.show_seat_id = bs.show_seat_id_ref
+       SET ss.status = 'BOOKED'
+       WHERE bs.booking_id_ref = ?
+       AND ss.status = 'OPEN'`,
+      [bookingId],
+    );
+
+    // 5. Update booking
     await connection.query(
       `UPDATE bookings
        SET status = 'BOOKED'
@@ -140,7 +174,16 @@ async function confirmBooking(session) {
       [bookingId],
     );
 
+    // 6. Commit transaction
     await connection.commit();
+    transactionCommitted = true;
+
+    // 7. Release Redis locks
+    try {
+      await releaseSeatLocks(showId, seatIds, bookingToken);
+    } catch (redisError) {
+      console.error("Redis lock release failed:", redisError);
+    }
 
     return {
       success: true,
@@ -148,7 +191,10 @@ async function confirmBooking(session) {
       bookingId,
     };
   } catch (error) {
-    await connection.rollback();
+    if (!transactionCommitted) {
+      await connection.rollback();
+    }
+
     throw error;
   } finally {
     connection.release();

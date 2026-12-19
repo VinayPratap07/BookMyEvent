@@ -1,9 +1,10 @@
 const { redisClient } = require("../Database/redis");
 
-async function isSeatLocked(showId, seatId) {
-  const key = `seatlock:${showId}:${seatId}`;
+async function isSeatLocked(showId, seatIds) {
+  const keys = seatIds.map((seatId) => `seatlock:${showId}:${seatId}`);
 
-  return (await redisClient.exists(key)) === 1;
+  const results = await redisClient.mGet(keys);
+
+  return results.some((value) => value !== null);
 }
-
 module.exports = { isSeatLocked };

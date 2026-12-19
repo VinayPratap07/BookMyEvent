@@ -133,6 +133,7 @@ async function createBookingSession(req, res) {
       booking.bookingId,
       userId,
       booking.bookingToken,
+      showId,
     );
 
     return res.status(201).json({
