@@ -14,19 +14,6 @@ async function getSeats(connection, seatIds, showId) {
   return seats;
 }
 
-//Not required as of now
-async function lockSeats(connection, seatIds, showId) {
-  const [result] = await connection.query(
-    `UPDATE show_seats
-     SET status = 'LOCKED'
-     WHERE show_id_ref = ?
-     AND show_seat_id IN (?)`,
-    [showId, seatIds],
-  );
-
-  return result.affectedRows === seatIds.length;
-}
-
 async function saveScreenLayoutService(layoutData) {
   const { screen_id, row_count, column_count, actualSeats, seats } = layoutData;
 
@@ -126,7 +113,6 @@ async function getScreenLayoutService(screenId) {
 
 module.exports = {
   getSeats,
-  lockSeats,
   saveScreenLayoutService,
   getScreenLayoutService,
 };

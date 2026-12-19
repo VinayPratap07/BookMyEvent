@@ -1,6 +1,6 @@
 const { pool } = require("../Database/Connection");
 const { calculatePrice } = require("./Pricing.Service");
-const { getSeats, lockSeats } = require("./Seat.Service");
+const { getSeats } = require("./Seat.Service");
 const { randomUUID } = require("crypto");
 const { acquireSeatLocks } = require("./SeatLock.Service");
 
