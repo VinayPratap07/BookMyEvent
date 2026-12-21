@@ -1,9 +1,27 @@
 import { FiInfo } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import type { ApiShow, ApiVenue } from "../../Types/API_Response";
 import { FormatTime } from "../../Utils/Date&Time";
 
-function VenuesList({ venue }: { venue: ApiVenue }) {
+function VenuesList({
+  venue,
+  event,
+}: {
+  venue: ApiVenue;
+  event: string | undefined;
+}) {
+  const navigate = useNavigate();
+
+  const handleClick = (navigateTo: string, venue: string, time: string) => {
+    navigate(navigateTo, {
+      state: {
+        show_name: event,
+        show_venue: venue,
+        show_time: time,
+      },
+    });
+  };
+
   const getStatusBorder = (status: ApiShow["status"] = "available") => {
     switch (status) {
       case "fast-filling":
@@ -47,8 +65,14 @@ function VenuesList({ venue }: { venue: ApiVenue }) {
       <div className="mt-4 flex flex-1 flex-wrap items-center gap-3 lg:mt-0">
         {venue.shows.map((show) => (
           <div key={show.show_id} className="group relative">
-            <Link
-              to={`/movies/show/${show.show_id}`}
+            <button
+              onClick={() =>
+                handleClick(
+                  `/movies/show/${show.show_id}`,
+                  venue.venue_name,
+                  show.start_time,
+                )
+              }
               className={`flex min-w-[105px] flex-col items-center justify-center rounded-lg border px-3 py-2 text-center transition ${getStatusBorder(
                 show.status,
               )}`}
@@ -59,7 +83,7 @@ function VenuesList({ venue }: { venue: ApiVenue }) {
               <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-500">
                 {show.screen_name}
               </span>
-            </Link>
+            </button>
 
             {/* Price Breakdown Hover Tooltip (Shown if priceTiers exists) */}
             {show.priceTiers && show.priceTiers.length > 0 && (

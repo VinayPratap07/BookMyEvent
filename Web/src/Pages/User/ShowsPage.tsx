@@ -100,7 +100,7 @@ function EventShowPage() {
               key={venue.venue_id}
               className="flex flex-col rounded-xl border border-purple-100 bg-white p-5 shadow-xs transition hover:border-purple-200 lg:flex-row lg:items-center lg:gap-8"
             >
-              <VenuesList venue={venue} />
+              <VenuesList venue={venue} event={activeEvent?.event_name} />
             </div>
           ))
         )}

@@ -190,14 +190,14 @@ async function getSeats(req, res) {
     ss.show_seat_id,
     ss.status,
     ss.price
-FROM shows AS sh
-INNER JOIN seats AS s
-    ON s.screen_id_ref = sh.screen_id_ref
-LEFT JOIN show_seats AS ss
-    ON ss.seat_id_ref = s.seat_id
-    AND ss.show_id_ref = sh.show_id
-WHERE sh.show_id = ?
-ORDER BY s.row_label ASC, s.seat_number ASC;`,
+    FROM shows AS sh
+    INNER JOIN seats AS s
+        ON s.screen_id_ref = sh.screen_id_ref
+    LEFT JOIN show_seats AS ss
+        ON ss.seat_id_ref = s.seat_id
+        AND ss.show_id_ref = sh.show_id
+    WHERE sh.show_id = ?
+    ORDER BY s.row_label ASC, s.seat_number ASC;`,
       [showId],
     );
     if (!seats) {

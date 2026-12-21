@@ -3,11 +3,12 @@ import { FiArrowLeft, FiCheck, FiInfo } from "react-icons/fi";
 import type { ApiShowSeat } from "../../Types/API_Response";
 import { useQuery } from "@tanstack/react-query";
 import { getShowSeats } from "../../API/ShowApi";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import LoadingScreen from "../../Components/Loading";
 import SeatComponent, {
   getSeatTypeConfig,
 } from "../../Components/UsersComponents/SeatComponent";
+import { FormatTime } from "../../Utils/Date&Time";
 
 const MAX_SEATS = 10;
 
@@ -16,6 +17,9 @@ function SeatPage() {
 
   const { showId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const showData = location.state;
 
   const { isLoading, error, data } = useQuery({
     queryKey: ["showSeats", showId],
@@ -145,10 +149,10 @@ function SeatPage() {
 
             <div>
               <h1 className="text-sm font-bold text-slate-800 sm:text-base">
-                Street Fighter - (English)
+                {showData.show_name}
               </h1>
               <p className="text-xs text-slate-500">
-                Cinepolis: Pacific NSP2 • Today, 10:50 PM
+                {showData.show_venue}, {FormatTime(showData.show_time)}
               </p>
             </div>
           </div>
