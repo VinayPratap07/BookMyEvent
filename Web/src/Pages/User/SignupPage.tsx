@@ -40,7 +40,7 @@ function SignupPage() {
         confirmPassword: "",
         agreeToTerms: false,
       });
-      navigate("/login");
+      navigate("/sigin");
     },
     onError: (error: Error) => {
       console.log("Error response:", error.message);
