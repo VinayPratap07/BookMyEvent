@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import React, { useState, useRef, useEffect } from "react";
-import { FiSearch, FiChevronDown, FiMapPin, FiX, FiUser } from "react-icons/fi";
+import React, { useState } from "react";
+import { FiSearch, FiX, FiUser } from "react-icons/fi";
 import { HiTicket } from "react-icons/hi2";
 import { Link } from "react-router-dom";
 import { userAuth } from "../../API/UserApi";
@@ -10,22 +10,8 @@ interface NavbarProps {
   onCitySelect?: (city: string) => void;
 }
 
-const CITIES = [
-  "Mumbai",
-  "Delhi-NCR",
-  "Bengaluru",
-  "Hyderabad",
-  "Pune",
-  "Chennai",
-  "Kolkata",
-  "Ahmedabad",
-];
-
-function Navbar({ onSearch, onCitySelect }: NavbarProps) {
+function Navbar({ onSearch }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCity, setSelectedCity] = useState("Delhi-NCR");
-  const [isCityDropdownOpen, setIsCityDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { data } = useQuery({
     queryKey: ["UserAuth"],
@@ -37,29 +23,9 @@ function Navbar({ onSearch, onCitySelect }: NavbarProps) {
   const isAuthenticated =
     data?.status === 200 && data?.data?.status === "Autharised";
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsCityDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearch?.(searchQuery.trim());
-  };
-
-  const handleCitySelect = (city: string) => {
-    setSelectedCity(city);
-    setIsCityDropdownOpen(false);
-    onCitySelect?.(city);
   };
 
   const handleClearSearch = () => {
@@ -107,49 +73,6 @@ function Navbar({ onSearch, onCitySelect }: NavbarProps) {
 
         {/* Controls: City Dropdown & Auth */}
         <div className="flex shrink-0 items-center gap-3">
-          {/* City Selection Dropdown */}
-          <div className="relative" ref={dropdownRef}>
-            <button
-              type="button"
-              onClick={() => setIsCityDropdownOpen((prev) => !prev)}
-              aria-expanded={isCityDropdownOpen}
-              className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-purple-50 hover:text-purple-500 focus:outline-none"
-            >
-              <FiMapPin className="h-4 w-4 text-purple-500" />
-              <span>{selectedCity}</span>
-              <FiChevronDown
-                className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
-                  isCityDropdownOpen ? "rotate-180 text-purple-400" : ""
-                }`}
-              />
-            </button>
-
-            {isCityDropdownOpen && (
-              <div className="absolute right-0 mt-2 w-48 rounded-lg border border-purple-100 bg-white py-1.5 shadow-lg">
-                <div className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Select Location
-                </div>
-                {CITIES.map((city) => (
-                  <button
-                    key={city}
-                    type="button"
-                    onClick={() => handleCitySelect(city)}
-                    className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition ${
-                      selectedCity === city
-                        ? "bg-purple-50 font-semibold text-purple-600"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-purple-500"
-                    }`}
-                  >
-                    <span>{city}</span>
-                    {selectedCity === city && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-purple-500" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
           {/* Auth State UI */}
           {isAuthenticated ? (
             <Link
