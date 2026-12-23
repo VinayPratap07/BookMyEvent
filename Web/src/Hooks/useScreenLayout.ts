@@ -144,12 +144,7 @@ export function useScreenLayout({ screenId }: UseScreenLayoutProps) {
   };
 
   // Active seat count
-  const activeCount = useMemo(
-    () =>
-      seats.filter((seat) => seat.tier !== "aisle" && seat.tier !== "gap")
-        .length,
-    [seats],
-  );
+  const activeCount = useMemo(() => seats.length, [seats]);
 
   // Seat distribution
   const tierBreakdown = useMemo(
