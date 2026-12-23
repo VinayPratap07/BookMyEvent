@@ -15,6 +15,7 @@ export function usePricing() {
     refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
+  console.log(shows);
 
   const mutation = useMutation({
     mutationFn: uploadShowPrice,
@@ -32,5 +33,13 @@ export function usePricing() {
     });
   };
 
-  return { isLoading, error, shows, addPrices };
+  return {
+    isLoading,
+    error,
+    shows,
+    addPrices,
+    isPending: mutation.isPending,
+    isSuccess: mutation.isSuccess,
+    isError: mutation.isError,
+  };
 }
