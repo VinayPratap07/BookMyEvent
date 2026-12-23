@@ -25,6 +25,7 @@ function ProfileComponent() {
     refetchOnMount: false,
     refetchOnWindowFocus: false,
   });
+  console.log(data);
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -46,7 +47,7 @@ function ProfileComponent() {
   const fullName = user?.full_name || "Guest User";
   const email = user?.email || "Not provided";
   const phoneNo = user?.phone_no || "Not provided";
-  const dob = FormatDate(user?.dob);
+  const dob = user?.dob || "Not Provided";
   const createdAt = FormatDate(user?.created_at);
 
   return (
